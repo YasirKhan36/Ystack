@@ -19,7 +19,7 @@ Use this skill to align what a passage implies with what its author means and ca
 
 ## Independent check
 
-You know what the author meant, so you cannot fully read the text cold. After your own pass, give the finished text to a separate agent with a fresh context, in a workspace that exposes only the reader's text. Use the **Cold reader** set in `POLICY.md`. If it's unavailable or unset, use a reviewer row on a different model from the one that wrote the text. Use the runtime rules' delegation route if it can keep the agent away from the sources. Otherwise use the [sandboxed CLI route](references/isolated-reader.md). A route that can still read the sources leaves the check incomplete.
+You know what the author meant, so you cannot fully read the text cold. After your own pass, give the finished text to a separate agent with a fresh context, in a workspace that exposes only the reader's text. Use the **Cold reader** set in `POLICY.md`. If it's unavailable or unset, use a reviewer row on a different model from the one that wrote the text. Use the runtime rules' delegation route if it can keep the agent away from the sources. Otherwise use the [sandboxed CLI route](references/isolated-reader.md). If no route can keep the agent away from the sources, still run the check with a fresh agent. Give it only the text in its brief, tell it not to open files or search, and call the result an unisolated check in your reply. It's weaker, because the agent could still look, but it's far better than skipping the step.
 
 Give the agent only what the real reader will see: the text itself and one or two sentences about who the reader is and what they came to find out. Do not give it the author's intent, the source facts, or your own findings, because those would bias it. Ask it to return, for each passage or bullet:
 
@@ -29,7 +29,7 @@ Give the agent only what the real reader will see: the text itself and one or tw
 
 Compare its answers with the intended meaning and the supported facts. Each place where they differ is a finding. Fix it with the smallest revision that works, the same way as step 3. If you changed anything that matters, send the revised text to a new agent with the same brief, and stop after that recheck. Do not argue with the reviewer's reading. If a reasonable reader formed it, the text allows it.
 
-If the cold reader is unavailable or the check fails, say so in your reply and treat the check as incomplete. Do not substitute another model unless the user agrees.
+If the cold reader and its fallback models are all unavailable, or the check fails, say so in your reply and treat the check as incomplete.
 
 ## What to look for
 

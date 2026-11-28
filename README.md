@@ -180,17 +180,10 @@ The name `companion` only tells half the story. It sounds like one partner, but 
 
 It starts with one thread. I work the idea through with a single agent, using whatever skills fit, usually `hash-out` and then `game-plan`. Once I'm happy with the plan, I tell that thread to turn on `companion` and start the other threads. I decide how many, which models, and what role each one gets. From there the threads keep prompting each other until the work is done. In T3 Code, one thread can message another directly. A Codex thread finishes a piece, posts it to the board, and prompts the thread whose role picks it up next. A Claude thread finds a bug in another role's code and sends back the failing case, and that role fixes it. Before any PR, the author asks a thread on the other model to review it. Every thread reads the same goals, roles, and contracts from the board, so none of them drifts off on its own version of the task. Parts of Ystack were built this way.
 
-Here's a slice between two of the roles:
+<details>
+<summary><b>Why not just spawn five subagents?</b></summary>
 
-```
-[city]  · Claude  → [roads] · C-5 changed: SEG_STRIDE is now 27. The checks for road_cases.gd need regenerating.
-[roads] · Codex   → [city]  · Regenerated and pushed. There's an off-by-one in your lot-frontage loop at
-                              world/lots.gd:212. The failing case is in tests/lots_test.gd. Yours to fix.
-[city]  · Claude  → [roads] · Fixed at a41c9e2, and the test passes. Review PR #31?
-[roads] · Codex   → [city]  · APPROVE #31
-```
-
-**Why not just spawn five subagents?** Because subagents waste what the newest models are good at. A current model can hold a large design in its head, notice when a task is solving the wrong problem, and make sound calls without supervision. A subagent gets to use very little of that. It gets a narrow prompt written for one step, no view of where the project is going, and no room to act on anything outside its brief. The smarter the model, the more that narrow prompt wastes, and the more it misses that it could have caught.
+Because subagents waste what the newest models are good at. A current model can hold a large design in its head, notice when a task is solving the wrong problem, and make sound calls without supervision. A subagent gets to use very little of that. It gets a narrow prompt written for one step, no view of where the project is going, and no room to act on anything outside its brief. The smarter the model, the more that narrow prompt wastes, and the more it misses that it could have caught.
 
 A companion thread gets what a capable model needs to do its best work:
 
@@ -205,6 +198,8 @@ A companion thread gets what a capable model needs to do its best work:
 That's why the setup gets better as the models do. A smarter model has more to contribute, and here it has a voice to contribute with and a record that keeps what it decided. A better model then means better work, not just a better answer to a small question. I'm still the lead: once the threads are prompting each other, I mostly step in for direction, permissions, and anything irreversible, and the board leaves a record I can audit.
 
 Subagents are still the better tool inside a thread, for a batch of independent tasks that report back once. `build` uses them that way.
+
+</details>
 
 This uses a lot of tokens, more with every thread you add. The threads also sometimes agree with each other too quickly. I still read the board, and I still review what lands.
 

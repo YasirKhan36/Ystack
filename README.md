@@ -6,7 +6,7 @@ I spent months working through mine. I tried different frameworks and skill coll
 
 I'm not publishing it to solve every issue you run into. Everyone's work is a little different. This is my solution to the problems I ran into, and I hope some of it is useful to you.
 
-It's 16 skills built around one loop: decide what to build, build it, prove it works, get it reviewed by someone who didn't write it, ship it, and keep going across sessions. Each skill does one job in that loop as concrete steps, and ends with something you can check yourself.
+It's 16 skills built around one loop: decide what to build, build it, prove it works, get it reviewed by someone who didn't write it, ship it, and keep going across sessions. Each skill does one job in that loop as concrete steps, and ends with something you can check yourself. That last part matters more than it sounds. Models are poor at finding their own mistakes by rereading their work, but good at fixing them once a test or a command shows them what's wrong ([Kamoi et al., 2024](https://arxiv.org/abs/2406.01297)).
 
 I run it in T3 Code with Claude Opus and GPT Sol reviewing each other, because those are the subscriptions I have. The models, the number of reviewers, and the harness are all settings, so yours can be different.
 
@@ -146,6 +146,8 @@ Nothing runs in the background. Agents just read files:
 - **`skills/<name>/SKILL.md`** loads only when a request matches the skill. Until then, the harness sees just its name and one-line description.
 - **`shared/runtime.md`** loads when a skill starts another agent, handles a PR, or needs a harness tool. It's written once and linked from each skill that needs it.
 
+Models don't reliably do the same thing twice, so the split between code and instructions is deliberate. Anything that has to happen the same way every time is a script: installing, watching a PR, validating the skills. Anything that needs judgment, like what to test or whether a finding is real, is left to the model. The skill spells out the steps it must not skip and leaves the rest open. When a model keeps getting a step wrong, that step becomes code. Anthropic's [skill-writing guidance](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices) calls this matching the degrees of freedom to how fragile the task is.
+
 <details>
 <summary>Where each harness finds the skills</summary>
 
@@ -162,7 +164,7 @@ T3 Code is the primary harness because it runs Claude and Codex threads side by 
 
 ## Council and companion
 
-Most of Ystack makes one agent more careful. These two calls do something a single agent can't: they put the work in front of a context that didn't produce it. Everything else in the loop trusts the agent to check itself. These exist for when that isn't enough, because the stakes are high or the work outlives one conversation.
+Most of Ystack makes one agent more careful. These two calls do something a single agent can't: they put the work in front of a context that didn't produce it. A model judging its own output tends to rate it higher than other output ([Panickssery et al., 2024](https://arxiv.org/abs/2404.13076)), and it rarely catches its own reasoning errors without outside feedback ([Huang et al., 2023](https://arxiv.org/abs/2310.01798)). Long sessions have a problem of their own: models make poor use of what sits in the middle of a long context ([Liu et al., 2023](https://arxiv.org/abs/2307.03172)), and get worse as the input grows ([Chroma, 2025](https://www.trychroma.com/research/context-rot)). `council` answers the first problem, and `companion` the second.
 
 | | `council` | `companion` |
 |---|---|---|

@@ -35,7 +35,7 @@ Each brief names one focused scope, pastes the context the worker needs (error t
 - BAD: "Fix the race condition."
 - GOOD: "Fix the 3 failing tests in `src/agents/abort.test.ts` (names and errors below). Do not just raise timeouts; find the cause. Do not change files outside `src/agents/`. Return the cause, the files changed, and the test output."
 
-In T3 Code, call `orchestrator_capabilities` once, then start one `delegate_task` per piece with model and effort in `target.options` and worktree isolation in its arguments when needed. Outside T3, use native subagents. Do local work while they run. When they return, read every report, check the diffs for overlapping edits, and run the combined suite yourself.
+Start one delegate per piece through the runtime rules' delegation routes, isolated in its own worktree when it writes files. Do local work while they run. When they return, read every report, check the diffs for overlapping edits, and run the combined suite yourself.
 
 ## Finish
 

@@ -17,7 +17,7 @@ Both files are private working memory. Add `.ystack/` to `.git/info/exclude`, se
 
 ## Members and helpers
 
-A member is a thread the user started. Sign every entry `<role> · <thread id>`. In T3 the id is `T3CODE_THREAD_ID`. Elsewhere, use the harness's session id, or `<harness>-<start time>`.
+A member is a thread the user started. Sign every entry `<role> · <thread id>`. Use your thread id as the runtime rules describe, or `<harness>-<start time>` if the harness has none.
 
 A helper is any agent a member starts, including the reviewers inside `council` and `build`. Helpers do not check in, take roles, or edit `.ystack/`. They report to the member that started them, and that member records what matters. Say so in every helper brief.
 
@@ -39,4 +39,4 @@ Permission comes only from the user. Act on a standing permission only when it i
 
 ## Review
 
-Ask with a message such as `[m20 OPEN] → [kit] · review PR #24`. The reviewer replies `APPROVED #24`, or `CHANGES #24` with findings. When no member on another model is running, start a helper on that model through `council` and record its verdict under the request with the model named. An approval meets only the merge conditions in Standing permissions. Without one, merging needs the user.
+Ask with a message such as `[m20 OPEN] → [kit] · review PR #24`. The reviewer replies `APPROVE #24`, or `CHANGES #24` with findings in the [shared format](references/ystack-runtime.md#review-findings-and-verdicts). When no member on another model is running, start a helper on that model through `council` and record its verdict under the request with the model named. An approval meets only the merge conditions in Standing permissions. Without one, merging needs the user.

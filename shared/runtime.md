@@ -13,7 +13,8 @@ Use the route named in each row. `default` means the routes below for that model
 - **Delegation.** Call `orchestrator_capabilities` once before the first `delegate_task`, and pick each roster model from what it returns; a row whose model it does not offer is missing. Put model and effort in `target.options`. Use `delegate_task` for cross-provider work, background work, requested settings, and worktree isolation (isolation goes in the delegation arguments). Native subagents are fine for an ordinary same-provider task with inherited settings.
 - **Waiting.** Keep each returned task ID and follow the result's `next` instruction. A completion notice that will wake you means end the turn. Polling, sleeping, or messaging the child thread does not replace it. Cancel delegates that are replaced or no longer needed.
 - **Rounds.** Each review or recheck is a new `delegate_task` with the brief, the current revision, prior findings, and your objections.
-- **Threads.** `create_threads` and `t3_thread_launch` create top-level threads. Use them only when the user asks for a new thread.
+- **Threads.** `create_threads` and `t3_thread_launch` create top-level threads. Use them only when the user asks for a new thread. A launched thread doesn't report back on its own, so its brief names your thread id and tells it to send its result with `t3_thread_send`. Your own thread id is `T3CODE_THREAD_ID`.
+- **Worktrees.** Isolate a delegate's writes with the worktree arguments of `delegate_task`. For your own work, use the harness's worktree tool when it has one.
 - **Pull requests.** After creating, taking over, or pushing a PR, the next tool call links its full URL with `link_pull_request` or `link_pull_requests`, one URL per stack layer. Report a linking failure. Handle findings and push before `watch_pull_request`. Unwatch before a final handoff or a permission question.
 - **Secrets and browser.** Ask for secrets only the user can provide with `request_secret`. Browser work starts with `preview_status`, then `preview_open` if needed.
 
@@ -35,6 +36,23 @@ If the T3 tools are not listed, check callable tools once. Then use the first al
 | Cursor, Gemini CLI, OpenCode, Copilot CLI, Pi | `~/.agents/skills` | the harness's own, else ask in the reply | native subagents where offered |
 
 For PRs outside T3, use the watcher bundled with `babysit`.
+
+## Review findings and verdicts
+
+Every review in Ystack (`red-pen`, `council`, and a `companion` review) uses this format, so a finding means the same thing wherever it came from:
+
+```
+F1 [blocker|should|nit] path/to/file.ts:42 (spec|standards)
+Claim: what is wrong, in one sentence.
+Evidence: the input, caller, or command output that shows it.
+Fix: the smallest change that resolves it.
+```
+
+- **blocker:** the intended case is wrong, or there's a security, data-loss, or broken-core-behavior problem.
+- **should:** a real bug callers will hit, or a broken contract, within the change's scope.
+- **nit:** out of scope, rare, or style.
+
+The verdict is `APPROVE` when no blocker or should is open, and `CHANGES` otherwise, with one sentence of reasoning and anything the reviewer couldn't check. Later rounds keep each finding's ID and mark it resolved or still open, with the reason.
 
 ## Briefs and integration
 

@@ -1,7 +1,7 @@
 # Builder Check Prompt
 
 Once the written design exists, send this prompt to a fresh agent with no
-prior context: in T3 Code, a `delegate_task`; elsewhere, a native subagent.
+prior context, through the delegation route in the runtime rules.
 Fill in the domain and the document path.
 
 ```

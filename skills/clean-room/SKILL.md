@@ -22,7 +22,7 @@ If `GIT_DIR != GIT_COMMON` and you are not in a submodule, you are already in a 
 
 ## 2. Create one
 
-1. Use the harness's own mechanism first: in T3 Code, the worktree isolation arguments of `delegate_task`; elsewhere a native tool such as `EnterWorktree`. Running `git worktree add` behind a native tool leaves state the harness cannot see or clean up.
+1. Use the harness's own worktree mechanism first, as the runtime rules describe. Running `git worktree add` behind a native tool leaves state the harness cannot see or clean up.
 2. Without one, place it where the user or repo says, else in an existing ignored `.worktrees/` or `worktrees/`. Confirm it is ignored first with `git check-ignore -q .worktrees`; an unignored folder commits the whole tree. If it is not ignored, add it to `.git/info/exclude` rather than editing a tracked `.gitignore`.
 3. `git worktree add "$path" -b <task-branch>` with a name no other branch uses.
 4. If the sandbox denies creation and isolation was optional, say so and work in place.

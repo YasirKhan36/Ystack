@@ -139,7 +139,7 @@ A project's `AGENTS.md` or `CLAUDE.md` overrides any of these for that project.
 
 Nothing runs in the background. Agents just read files:
 
-- **`POLICY.md`** loads every session, through a short pointer the installer adds to each harness's global instructions. It holds your rules and your reviewers.
+- **`POLICY.md`** loads every session, through a short pointer the installer adds to each harness's global instructions. It holds your rules, your reviewers, and when an agent should stop and ask you.
 - **`skills/<name>/SKILL.md`** loads only when a request matches the skill. Until then, the harness sees just its name and one-line description.
 - **`shared/runtime.md`** loads when a skill starts another agent, handles a PR, or needs a harness tool. It's written once and linked from each skill that needs it.
 
@@ -187,7 +187,7 @@ Here's a slice between two of the roles:
 [roads] · Codex   → [city]  · Regenerated and pushed. There's an off-by-one in your lot-frontage loop at
                               world/lots.gd:212. The failing case is in tests/lots_test.gd. Yours to fix.
 [city]  · Claude  → [roads] · Fixed at a41c9e2, and the test passes. Review PR #31?
-[roads] · Codex   → [city]  · APPROVED #31
+[roads] · Codex   → [city]  · APPROVE #31
 ```
 
 **Why not just spawn five subagents?** Because subagents waste what the newest models are good at. A current model can hold a large design in its head, notice when a task is solving the wrong problem, and make sound calls without supervision. A subagent gets to use very little of that. It gets a narrow prompt written for one step, no view of where the project is going, and no room to act on anything outside its brief. The smarter the model, the more that narrow prompt wastes, and the more it misses that it could have caught.
@@ -290,7 +290,7 @@ Ystack began from Superpowers, Matt Pocock's skills, and TStack, which overlap a
 - **[Jesse Vincent](https://github.com/obra)** for [Superpowers](https://github.com/obra/superpowers). Ystack's debugging, TDD, planning, worktree, and verification discipline starts with his.
 - **[Matt Pocock](https://github.com/mattpocock)** for [his skills](https://github.com/mattpocock/skills). Ystack's design interviews, debugging feedback loop, and plan handoffs come from his.
 - **[Theo Browne](https://github.com/t3dotgg)** for [TStack](https://github.com/t3dotgg/tstack) and [T3 Code](https://github.com/pingdotgg/t3code). `council`, `full-send`, `full-stop`, `takeover`, and `babysit` began as TStack's.
-- **[Lauren Tan](https://github.com/poteto)** for [pstack](https://github.com/cursor/plugins/tree/main/pstack). Its one-job-per-skill shape, and its insistence on going deep before going fast, shaped how every skill here is written.
+- **[Lauren Tan](https://github.com/poteto)** for [pstack](https://github.com/cursor/plugins/tree/main/pstack). Every skill here was rewritten in its format: one job per skill, concrete steps, and a line that defines when the work is done. Its README showed me how to write about a personal setup.
 - **The StoryScope authors** (Russell, Rajendhran, Pham, Iyyer, and Wieting) for showing that machine writing gives itself away in its structure, not its word choice. `human` is built on that finding.
 
 Ystack is MIT licensed, as are all three collections it draws on. Their licenses are in [`licenses/`](licenses/). [Curation](docs/curation.md) shows which upstream skill became which Ystack skill.

@@ -24,9 +24,9 @@ If the user asked for fixes, fix what you already know about and run the coverin
 
 ## 2. Start the reviewers
 
-In T3 Code, call `orchestrator_capabilities`, resolve each reviewer against the models offered, and start one `delegate_task` per reviewer with its effort in `target.options`. Outside T3, use the route the row allows. Start reviewers in parallel when you can. Record the model and effort each run actually used. Wait as the runtime rules describe. A timeout or error leaves the review incomplete, not approved.
+Start one reviewer per row in a fresh, read-only context, with the row's model and effort, through the delegation routes in the runtime rules. Start reviewers in parallel when you can. Record the model and effort each run actually used. Wait as the runtime rules describe. A timeout or error leaves the review incomplete, not approved.
 
-Every reviewer gets the same self-contained brief:
+Every reviewer gets the same self-contained brief. The format it asks for is the [shared findings format](references/ystack-runtime.md#review-findings-and-verdicts).
 
 ```
 Review only. Do not edit files, commit, push, comment, or start agents.
@@ -35,11 +35,8 @@ Goal: <what the work must do>  Out of scope: <...>  Checks run: <results>
 See: git diff <base> [-- <paths>]; git status --short (read untracked files).
 Read surrounding code and run read-only checks. Find bugs, broken callers,
 missing requirements, and code the goal does not need. Skip style unless it hides a bug.
-blocker = the intended case is wrong. should = a real bug callers will hit.
-nit = out of scope, rare, or style.
-Reply:
-VERDICT: APPROVE or CHANGES
-R1 [blocker|should|nit] <file>:<line> <claim>. Fix: <suggestion>
+Reply in the Ystack findings format: F-numbered findings marked blocker, should,
+or nit, each with Claim, Evidence, and Fix, then VERDICT: APPROVE or CHANGES.
 Later rounds: mark each earlier ID resolved or still open, with the reason.
 ```
 
@@ -47,7 +44,7 @@ Later rounds: mark each earlier ID resolved or still open, with the reason.
 
 Check every finding against the files yourself. Fix the ones you accept with the smallest change when the user asked for fixes. Otherwise report them. Answer the rest with evidence: a file and line, a test, or command output. Do not agree just to end the review. Keep a ledger with the ID, reviewer, outcome (fixed, disputed, or declined), and reason.
 
-If your fixes changed behavior, start a fresh review of the new revision. Each reviewer runs in a new `delegate_task` in T3. Send the brief, the delta since the last round, and the ledger. Later rounds look only at changed code and open findings.
+If your fixes changed behavior, start a fresh review of the new revision. Each round is a new delegation for every reviewer. Send the brief, the delta since the last round, and the ledger. Later rounds look only at changed code and open findings.
 
 ## Rounds
 

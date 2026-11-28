@@ -34,7 +34,7 @@ Point to specs, plans, ADRs, issues, commits, and diffs instead of copying them.
 
 ## Live handoff
 
-Only on an explicit request. In T3, start the background agent with `delegate_task`, passing the saved brief; use `create_threads` or `t3_thread_launch` only when the user asked for a new top-level thread. Outside T3, use the [CLI launch notes](references/cli-launch.md). Pass the brief from its file rather than quoting a long prompt, and give the job a descriptive name.
+Only on an explicit request. Start the background agent through the runtime rules' delegation route, passing the saved brief. Create a new top-level thread only when the user asked for one. Without a delegation route, use the [CLI launch notes](references/cli-launch.md). Pass the brief from its file rather than quoting a long prompt, and give the job a descriptive name.
 
 If no launch route works, say so and hand over the brief.
 

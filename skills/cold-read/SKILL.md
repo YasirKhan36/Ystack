@@ -19,7 +19,7 @@ Use this skill to align what a passage implies with what its author means and ca
 
 ## Independent check
 
-You know what the author meant, so you cannot fully read the text cold. After your own pass, give the finished text to a separate agent with a fresh context, in a workspace that exposes only the reader's text. Use the **Cold reader** set in `POLICY.md`. If it's unavailable or unset, use a reviewer row on a different model from the one that wrote the text. In T3 Code, use `delegate_task` with the model and effort in `target.options` if it can isolate source access. Elsewhere, use a native subagent with that isolation, or the [sandboxed CLI route](references/isolated-reader.md). A route that can still read the sources leaves the check incomplete.
+You know what the author meant, so you cannot fully read the text cold. After your own pass, give the finished text to a separate agent with a fresh context, in a workspace that exposes only the reader's text. Use the **Cold reader** set in `POLICY.md`. If it's unavailable or unset, use a reviewer row on a different model from the one that wrote the text. Use the runtime rules' delegation route if it can keep the agent away from the sources. Otherwise use the [sandboxed CLI route](references/isolated-reader.md). A route that can still read the sources leaves the check incomplete.
 
 Give the agent only what the real reader will see: the text itself and one or two sentences about who the reader is and what they came to find out. Do not give it the author's intent, the source facts, or your own findings, because those would bias it. Ask it to return, for each passage or bullet:
 

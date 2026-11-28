@@ -8,6 +8,16 @@ The shared source is the [skills folder](skills/) beside this policy. Discovery 
 
 `companion` starts only when the user asks for it in a project. After that, every thread the user starts in that project folder, in any harness, is a group member and follows it. For a git worktree, the board is in the main worktree's folder.
 
+## When to ask
+
+Proceed on anything reversible and inside the request. State the assumptions you made, and report what you decided. Ask the user only about:
+
+- decisions they own: goals, scope, product behavior, taste, and anything their rules leave open
+- actions outside what they authorized, or hard to undo: deleting data, touching production, force-pushing someone else's branch, merging without a grant, spending money
+- facts you couldn't find after looking
+
+Ask everything at once, with your recommended answer, and keep doing independent work while you wait. A skill adds to this only where its job is asking, as `hash-out` does.
+
 ## Your rules
 
 These are the owner's preferences. Skills read them and never hardcode their own. A project's `AGENTS.md` or `CLAUDE.md` overrides them for that project. Edit or delete any line.

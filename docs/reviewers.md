@@ -9,7 +9,7 @@ Ystack starts with Claude Opus and GPT Sol. Pick who reviews, how many people to
 | Which models review, how many, and at what effort | The rows of the Reviewers table in [POLICY.md](../POLICY.md#reviewers) |
 | Which review gates a delivered PR | The **Delivery review** line in [POLICY.md](../POLICY.md#reviewers). It defaults to `council` in loop mode with GPT Sol. Write `council` for a panel of every row. |
 | How a default model family is started outside T3 Code | The `Outside T3 Code` routes in [shared/runtime.md](../shared/runtime.md) |
-| The brief, verdict format, and number of rounds | [skills/council/SKILL.md](../skills/council/SKILL.md) |
+| The brief and number of rounds | [skills/council/SKILL.md](../skills/council/SKILL.md). The findings and verdict format is in [shared/runtime.md](../shared/runtime.md#review-findings-and-verdicts). |
 | Which model reads a draft cold | The **Cold reader** line in [POLICY.md](../POLICY.md#reviewers), used by [cold-read](../skills/cold-read/SKILL.md). |
 
 Start a new agent session to load the edited policy. Installed pointers already lead to the file in your checkout.

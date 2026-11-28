@@ -21,7 +21,7 @@ Keep fixes in scope. Prefer deleting or narrowing code. Explain declined finding
 
 Run the live readiness check below before starting a watcher. With no required checks configured, include the reported CI checks. If there are no relevant checks and no gating bot, report the live state when the PR is ready. For a pending review or draft status, follow the live recheck instructions below.
 
-Wait with one watcher per PR, never your own polling or `sleep` loop. In T3 Code that's `watch_pull_request`, and elsewhere the bundled `pr-wait` script. [Watching](references/watching.md) covers both, including exit codes and rate limits. Read it before you start a watcher.
+Wait with one watcher per PR, never your own polling or `sleep` loop. [Watching](references/watching.md) covers the watcher for each harness, including exit codes and rate limits. Read it before you start a watcher.
 
 ## Live readiness
 

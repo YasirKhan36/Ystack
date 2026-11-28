@@ -20,7 +20,7 @@ Models: <model id, options> · <model id, options>
 - C-1 Building format · owner [kit] · where it is specified · one-line summary
 
 ## Standing permissions
-- 2026-11-16 18:55 · user in <thread id> · "each role merges its own PR when CI is green and another role posted APPROVED"
+- 2026-11-16 18:55 · user in <thread id> · "each role merges its own PR when CI is green and another role posted APPROVE"
 
 ## Active
 - [roads] · <thread id> · branch roads/curves · since 18:05

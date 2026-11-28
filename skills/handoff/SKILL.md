@@ -1,11 +1,13 @@
 ---
 name: handoff
-description: "Use when preparing a portable continuation brief for another agent or session, or explicitly handing work to a background agent, in a project without an enabled companion board."
+description: "Use when the user asks for a handoff: a continuation brief for another agent or session, or handing work to a background agent, in a project without an enabled companion board."
 ---
 
 # Handoff
 
 Write a continuation brief a fresh agent can resume from without this conversation, and launch it only when the user asks for a live handoff. Done when the brief exists, every path in it resolves, and the next action is clear.
+
+**Always:** every path in the brief resolves, verified work carries the check that proved it, and secrets and personal data are redacted.
 
 Follow [Ystack runtime rules](references/ystack-runtime.md) for delegation, pull requests, and harness tools.
 

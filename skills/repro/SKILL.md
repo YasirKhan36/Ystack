@@ -5,7 +5,7 @@ description: "Use when diagnosing a bug, test failure, unexpected behavior, regr
 
 # Repro
 
-Find the cause, fix it, and prove the fix on the user's original symptom. Done when a loop that went red on this bug now goes green and no debug instrumentation is left.
+Reproduce the original symptom and investigate its cause. For diagnosis-only requests, report the reproduction, evidence, and confirmed cause or remaining uncertainty, then remove temporary instrumentation. Continue to the fix only when the request includes one.
 
 Read the project's `CONTEXT.md` and ADRs for the area if they exist. Redact every secret in commands and output as `<REDACTED>`; build loops on environment variables so credentials stay out of what you show.
 
@@ -36,7 +36,7 @@ Run the loop and confirm it shows the failure the user described, not a nearby o
 
 Write 3–5 ranked, falsifiable hypotheses before testing any: "If X is the cause, changing Y makes the bug disappear." Show the list to the user if they are present; don't wait on it. Test one variable at a time. Prefer a debugger or REPL; otherwise log at the boundaries that separate hypotheses, each line tagged with a unique prefix such as `[DEBUG-a4f2]`. To find where a bad value comes from, [trace backward](root-cause-tracing.md) up the call chain. For performance, record a baseline (timer, profiler, query plan) on a fixed workload and rerun the same workload after each change.
 
-## 4. Fix and prove
+## 4. Fix and prove when requested
 
 1. If a seam exercises the real bug pattern, turn the minimized repro into a failing test there and watch it fail. If no such seam exists, record that as a finding.
 2. Apply the smallest fix for the root cause.
@@ -45,4 +45,4 @@ Write 3–5 ranked, falsifiable hypotheses before testing any: "If X is the caus
 
 After three failed fixes, stop and question the design (shared state, coupling, a wrong pattern) and raise it with the user before fix four. When the cause is truly external or timing-dependent, add handling backed by evidence: [condition-based waiting](condition-based-waiting.md), a retry, a timeout, or a clear error. [Layered validation](defense-in-depth.md) stops a bad value at several boundaries.
 
-**Reply:** the confirmed cause, the fix, and the loop command with its failing-then-passing output verbatim; note any missing seam or remaining uncertainty.
+**Reply:** the reproduced symptom, the cause or remaining uncertainty, and the loop command and observed output. For a fix, include the change and its failing-then-passing output.

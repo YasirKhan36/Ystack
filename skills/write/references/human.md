@@ -55,7 +55,7 @@ Don't open with setup. Start at the interesting moment and backfill only what's 
 ### 8. Build tension that actually peaks
 Claude in particular had the flattest event escalation of any model studied: tension rarely climbs to a real high point before it resolves. Claude also had the most uniform narrative voice, the most reverent attitude toward the material, and a habit of adding epilogues.
 
-Since you are likely running as Claude, watch for this in your own drafts. Make the stakes rise. Put the biggest moment near the end, not spread evenly. Vary sentence length and energy so the voice isn't one steady hum. Cut the epilogue or wrap-up paragraph after the real ending.
+If you are running as Claude, watch for this in your own drafts. Make the stakes rise. Put the biggest moment near the end, not spread evenly. Vary sentence length and energy so the voice isn't one steady hum. Cut the epilogue or wrap-up paragraph after the real ending.
 
 ### 9. Pick the less obvious version
 AI stories clustered together in the same narrow region of possibilities, while human stories were spread out. Given the same prompt, the human version was the most unusual of six 57.8% of the time, against a 16.7% chance rate.

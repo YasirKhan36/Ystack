@@ -17,7 +17,7 @@ Use `council` when the user asks for reviewers other than you, or for a review l
 2. Find the requirements: the request, the linked spec or ticket, commit messages, or the existing contract. Read the repo's coding standards and the domain docs or ADRs for the area. A missing tracker does not block review.
 3. Review two axes in separate passes and keep them separate in the report. **Spec:** missing, wrong, or extra behavior against the requirements. **Standards:** the repo's documented rules and real maintainability defects; [standards heuristics](references/standards.md) help when the repo is silent. A smell is a hypothesis until you show its consequence.
 4. Trace each candidate through real callers and inputs before reporting it. Where the change touches them, check retries, partial failure, concurrency, compatibility, and migrations.
-5. For a large or risky change, or when the user wants reviewers other than you, hand it to `council` with the pinned range and requirements.
+5. For a large or risky change, suggest `council`. Run it with the pinned range and requirements when the user or the project already asks for independent review.
 
 ## Findings
 

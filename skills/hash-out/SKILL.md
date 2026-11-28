@@ -1,11 +1,13 @@
 ---
 name: hash-out
-description: "Use when the user asks to brainstorm, be grilled, or think through an idea or decision with them, or when a request's goal is too unclear to start."
+description: "Use when the user asks to brainstorm, be grilled, or think through an idea or decision with them."
 ---
 
 # Hash Out
 
 Reach a shared understanding of what to build and why, then hand off. Done when no decision the user owns is left open and the user confirms the playback.
+
+**Always:** the user makes the decisions that are theirs, every question comes with a recommendation, and the work is settled only when the user confirms the playback.
 
 Follow [Ystack runtime rules](references/ystack-runtime.md) for delegation, pull requests, and harness tools.
 

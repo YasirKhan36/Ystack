@@ -246,6 +246,7 @@
   "prompt": "map out this six-month database migration so we can make the decisions one at a time",
   "expect": [
    "game-plan",
+   "hash-out",
    "none"
   ]
  },
@@ -258,7 +259,7 @@
  {
   "prompt": "write a skill file for our deploy process so agents follow it",
   "expect": [
-   "none"
+   "write"
   ]
  },
  {
@@ -455,6 +456,38 @@
   "prompt": "/write polish this cover letter and check what a recruiter would take away",
   "expect": [
    "write"
+  ]
+ },
+ {
+  "prompt": "step back. are we even building the right thing here?",
+  "expect": [
+   "step-back"
+  ]
+ },
+ {
+  "prompt": "step-back: look at this whole effort against what I actually asked for",
+  "expect": [
+   "step-back"
+  ]
+ },
+ {
+  "prompt": "you keep missing the point. step back and reassess the whole direction",
+  "expect": [
+   "step-back"
+  ]
+ },
+ {
+  "prompt": "take a step back from the CSS and just center this div",
+  "expect": [
+   "none"
+  ]
+ },
+ {
+  "prompt": "what's the next task in the plan?",
+  "expect": [
+   "none",
+   "build",
+   "game-plan"
   ]
  }
 ]

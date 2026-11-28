@@ -5,9 +5,9 @@ Use this when the harness has no subagent that can be kept away from the source 
 ```bash
 codex -a never exec --ignore-user-config --ignore-rules --ephemeral \
   --skip-git-repo-check -C "$reader_dir" -m "$model" \
-  -c 'model_reasoning_effort="xhigh"' -c 'default_permissions="ystack_reader"' \
+  -c "model_reasoning_effort=\"$effort\"" -c 'default_permissions="ystack_reader"' \
   -c 'permissions.ystack_reader.filesystem={":minimal"="read",":workspace_roots"="read"}' \
   -c 'permissions.ystack_reader.network.enabled=false' - < "$reader_brief"
 ```
 
-Use a temporary `reader_dir` outside the source checkout, with no links to the source. Before sending the draft, verify that the profile can read inside `reader_dir` and is denied reads from the source directory. An unsupported profile leaves the check incomplete.
+Set `model` and `effort` to the resolved reader model ID and its CLI effort value. Use a temporary `reader_dir` outside the source checkout, with no links to the source. Before sending the draft, verify that the profile can read inside `reader_dir` and is denied reads from the source directory. An unsupported profile leaves the check incomplete.

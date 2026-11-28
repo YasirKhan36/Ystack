@@ -7,6 +7,8 @@ description: Use when the user asks to monitor, watch, or babysit a pull request
 
 Follow a PR through review and CI until its live state is ready, it closes or merges, or progress needs the user. Merge only if the user requested it.
 
+**Always:** readiness is checked live on the latest head after every wake, every reply is posted before its thread is resolved, and nothing merges unless the user asked.
+
 Follow [Ystack runtime rules](references/ystack-runtime.md) for delegation, pull requests, and harness tools.
 
 ## Review

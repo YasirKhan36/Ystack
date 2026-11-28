@@ -7,6 +7,8 @@ description: Use when the user requests the full-stop workflow to prepare a PR f
 
 Prepare an open PR for the user to merge. An explicit full-stop request grants the branch and testing permissions in the [shared delivery steps](../full-send/references/delivery.md). Follow those steps through the readiness gate and hand off.
 
+**Always:** proof covers the final diff, the delivery review approves that revision, the readiness gate passes on the live PR, and the PR is never merged, auto-merged, or queued.
+
 Follow [Ystack runtime rules](references/ystack-runtime.md) for delegation, pull requests, and harness tools.
 
 Never merge, enable auto-merge, enter a merge queue, push to the default branch, bypass protection, or delegate those actions.

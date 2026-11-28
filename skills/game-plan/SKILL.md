@@ -1,6 +1,6 @@
 ---
 name: game-plan
-description: "Use when a multi-step implementation needs executable repository-specific tasks from an existing spec or requirements."
+description: "Use when a multi-step implementation needs executable repository-specific tasks or tickets from an existing spec or requirements."
 ---
 
 # Game Plan

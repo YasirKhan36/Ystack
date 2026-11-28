@@ -7,6 +7,8 @@ description: Use when the user asks you to take over inherited work in a PR, bra
 
 Continue the inherited work to the user's requested finish and preserve the original contributors' credit.
 
+**Always:** the original contributors keep their authorship and credit, and the inherited work is verified again independently, not taken on trust.
+
 Follow [Ystack runtime rules](references/ystack-runtime.md) for delegation, pull requests, and harness tools.
 
 1. Read the source PR, branch, or thread for findings and user corrections. Match the handoff to the current head and any uncommitted work. Treat the handoff as context, not proof, and do not defend an implementation only because another agent built it.

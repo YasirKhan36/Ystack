@@ -44,7 +44,7 @@ Set up Ystack (https://github.com/YasirKhan36/Ystack) for me. Ask before anythin
 
 Skills load at the start of a session, so open a new one when it's done.
 
-**Jump to:** [the loop](#the-loop) · [calls and reflexes](#calls-and-reflexes) · [your rules](#your-rules) · [how it works](#how-it-works) · [writing skills](#two-writing-skills) · [combinations](#combinations-i-reach-for) · [what isn't here](#what-isnt-here) · [make it yours](#make-it-yours) · [credit](#credit)
+**Jump to:** [the loop](#the-loop) · [calls and reflexes](#calls-and-reflexes) · [your rules](#your-rules) · [how it works](#how-it-works) · [council](#council-a-second-opinion-that-isnt-the-author) · [writing skills](#two-writing-skills) · [combinations](#combinations-i-reach-for) · [what isn't here](#what-isnt-here) · [make it yours](#make-it-yours) · [credit](#credit)
 
 ## The loop
 
@@ -151,6 +151,34 @@ Nothing runs in the background. Agents just read files:
 | Cursor, Gemini CLI, OpenCode, Copilot CLI, Pi | `~/.agents/skills` | subagents, or either CLI |
 
 T3 Code is the primary harness because it runs Claude and Codex threads side by side. The rest of the repo is support: `tools/` has the installer, validator, tests, and routing eval, `docs/` explains the bigger skills and where everything came from, and `profiles.json` lists the lean set. [Architecture](docs/architecture.md) has the details.
+
+## Council: a second opinion that isn't the author
+
+An agent that reviews its own work in the same session is mostly rereading its own reasoning. It already decided what the code was supposed to do, so it checks whether the code does that, not whether that was right. [`council`](skills/council/SKILL.md) hands the work to reviewers who didn't write it, by default on a different model family, and then makes the author answer every finding.
+
+It runs in two modes:
+
+- **Panel.** Every reviewer on your roster gets the same work at the same time, and none of them sees the others' reviews. I use it before anything hard to reverse, such as a migration, auth, or a delete, where two independent reads are worth the wait.
+- **Loop.** One reviewer works in rounds: it reviews, the author fixes, and it rechecks until it approves the final diff. This is the default delivery review for `full-stop` and `full-send`, so a PR never reaches you with only its author's approval.
+
+What makes it more than "ask another model":
+
+- **The work is frozen.** Reviewers get an exact commit or file list, so every reviewer sees the same thing and nothing changes under them.
+- **The brief is the same for everyone, and it isn't the author's opinion.** It gives the goal, what's out of scope, and the checks that ran. It doesn't say what the author thinks is fine. For a UI change, it includes before-and-after screenshots, so reviewers judge what users will see.
+- **Findings come in one format.** Each one is graded blocker, should, or nit, with the claim, the evidence, and the fix. The verdict is approve or changes. `red-pen` and `companion` use the same format, so a finding means the same thing wherever it came from.
+- **The author can't wave findings away.** It checks every finding against the code itself, and keeps a ledger of what it fixed, disputed, or declined, with a reason for each. If the fixes change behavior, the reviewers look again.
+- **Disagreements come to you.** A finding still disputed after two replies goes to you, with each side in a couple of lines. A reviewer that can't run is reported as missing, never quietly swapped for another model.
+
+<details>
+<summary><b>Why not just ask the same model to double-check?</b></summary>
+
+A second pass by the same model, or a subagent the author briefed, starts from the author's framing. It's told what the change is for and, usually, what the author already believes about it. So it tends to look in the same places and accept the same assumptions. A different model family makes different mistakes, and a brief that leaves out the author's opinion lets the reviewer form its own. In my experience that catches more of what matters, though I haven't measured it.
+
+A same-model check is still fine for small, low-stakes changes. `red-pen` does that, and it hands anything large or risky to `council`.
+
+</details>
+
+Reviews cost time and tokens, and a loop can run for several rounds. For a one-line change, skip it.
 
 ## Two writing skills
 

@@ -40,3 +40,7 @@ Changes that only suit one setup, or that add process without a clear gain, will
 ## Reporting a problem
 
 Use the [issue forms](https://github.com/YasirKhan36/Ystack/issues/new/choose). For a skill that misbehaved, include the harness, the request you gave, and what happened. Remove secrets, tokens, and private paths from anything you paste.
+
+## Conduct and security
+
+Everyone taking part follows the [code of conduct](CODE_OF_CONDUCT.md). To report a security problem, see [SECURITY.md](SECURITY.md) rather than opening a public issue.

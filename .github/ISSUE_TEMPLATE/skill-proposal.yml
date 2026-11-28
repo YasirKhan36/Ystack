@@ -1,6 +1,6 @@
 name: New skill or change proposal
 description: Propose a new skill or a change to how an existing workflow works.
-labels: ["enhancement"]
+labels: ["new-skill"]
 body:
   - type: textarea
     id: gap

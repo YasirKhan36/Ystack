@@ -1,6 +1,6 @@
 name: Install or tooling problem
 description: The installer, validator, tests, or a harness integration did not work.
-labels: ["bug"]
+labels: ["bug", "installer"]
 body:
   - type: input
     id: environment

@@ -1,6 +1,6 @@
 name: Skill problem
 description: A skill misfired, gave a wrong instruction, or was not picked when it should have been.
-labels: ["bug"]
+labels: ["bug", "skill-fix"]
 body:
   - type: input
     id: skill

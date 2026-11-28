@@ -98,14 +98,11 @@ The other 6 skills are reflexes. The agent is meant to pick them up on its own w
 
 You usually won't need to, though. Every harness shows the agent each skill's one-line description at the start of a session, and the agent loads a skill when your request matches it. The descriptions are written around situations, not commands, so plain requests are enough:
 
-> **"The date parser returns the wrong day for timestamps near midnight. Fix it."**
-> This is a bug report, so `repro` loads first. The agent makes the wrong day show up on command before it touches the parser. Then "fix it" means claiming a result, so `receipts` loads. That reply has to include the same command passing.
->
-> **"Implement the plan in docs/plan.md, but don't touch what I have open."**
-> A written plan loads `build`. Keeping your uncommitted work safe loads `clean-room`, so the work happens in a separate checkout and your files stay as they are.
->
-> **"The reviewer left comments on my PR. Go address them."**
-> `babysit` loads. It reads every open thread, checks each finding against the current code, fixes the ones that are real, and replies in each thread before resolving it, including the findings it declined. Then it watches CI until the PR is ready.
+| You say | Loads | So the agent |
+|---|---|---|
+| "The date parser returns the wrong day for timestamps near midnight. Fix it." | `repro`, `receipts` | makes the wrong day show up on command before it touches the parser, then shows that same command passing before it says "fixed" |
+| "Implement the plan in docs/plan.md, but don't touch what I have open." | `build`, `clean-room` | works through the plan in a separate checkout, so your open files stay as they are |
+| "The reviewer left comments on my PR. Go address them." | `babysit` | checks each comment against the code, fixes the real ones, replies in every thread, including the ones it declined, then watches CI until the PR is ready |
 
 None of those requests mention a skill. Each one brings in steps a bare agent would usually skip. That's most of the value of the reflexes: the steps people forget to ask for happen because of how the request reads. If one doesn't load when you expect it to, name it.
 

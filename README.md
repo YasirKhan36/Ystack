@@ -12,6 +12,40 @@ It's 16 skills built around one loop: decide what to build, build it, prove it w
 
 I run it in T3 Code with Claude Opus and GPT Sol reviewing each other, because those are the subscriptions I have. The models, the number of reviewers, and the harness are all settings, so yours can be different.
 
+## Quick start
+
+You need Git and Python 3.11 or later.
+
+```sh
+git clone https://github.com/YasirKhan36/Ystack.git
+cd Ystack
+python3 tools/install.py --profile lean           # preview the changes
+python3 tools/install.py --profile lean --apply   # link the skills
+```
+
+### Or let your agent set it up
+
+If you'd rather not edit anything by hand, fork the repo, then paste this into a coding agent (Claude Code, Codex, T3 Code, or any harness Ystack supports). It looks at your setup, asks you a few questions, and does the rest:
+
+```
+Set up Ystack (https://github.com/YasirKhan36/Ystack) for me. Ask before anything you can't undo.
+
+1. Clone my fork of Ystack, or the main repo if I don't have one, somewhere permanent like ~/Projects/Ystack. Read README.md, POLICY.md, and docs/reviewers.md first.
+2. Find out what I have: which coding harnesses are installed, which models I can reach in each one, and whether I use GitHub. Tell me what you found.
+3. Ask me, in one message:
+   - lean or full profile
+   - which models should review my work, and at what effort
+   - my rules for attribution, branch names, and commits
+   - whether I already use the Superpowers or Matt Pocock plugins
+4. Edit POLICY.md to match my answers: the Your rules section, the Reviewers table, the Delivery review line, and the Cold reader line. Only use models I can actually reach.
+5. Run python3 tools/install.py --profile <my choice> and show me the preview. Add --disable-overlapping-plugins if I use those plugins. Once I've seen the preview, run it again with --apply and give me the rollback record path it prints.
+6. Run python3 tools/validate.py --installed --profile <my choice> and fix anything it reports.
+7. If this is my fork, commit the POLICY.md change and push it to my fork.
+8. Finish with a short summary: what's installed, who reviews, my rules, and three prompts I should try first in a new session.
+```
+
+Skills load at the start of a session, so open a new one when it's done.
+
 **Jump to:** [the loop](#the-loop) · [calls and reflexes](#calls-and-reflexes) · [your rules](#your-rules) · [writing skills](#two-writing-skills) · [combinations](#combinations-i-reach-for) · [quick start](#quick-start) · [make it yours](#make-it-yours) · [credit](#credit)
 
 ## The loop
@@ -183,27 +217,6 @@ write a skill for our deploy process, following docs/writing-skills.md.
 ```
 
 Project conventions such as issue labels, glossaries, and decision records belong in the project's own `AGENTS.md` or `CLAUDE.md`. [The curation record](docs/curation.md) lists every skill that was cut and why.
-
-## Quick start
-
-You need Git and Python 3.11 or later.
-
-```sh
-git clone https://github.com/YasirKhan36/Ystack.git
-cd Ystack
-python3 tools/install.py --profile lean           # preview the changes
-python3 tools/install.py --profile lean --apply   # link the skills
-```
-
-Start a new agent session and try one of these:
-
-```
-council: what would you block this change on?
-checkout has been flaky since yesterday. make it fail, then show me what fixes it.
-full stop. get this to a PR I can merge.
-```
-
-The lean profile has 11 skills: every call except `takeover`, plus the two reflexes those calls depend on, `receipts` and `babysit`. Run the same commands with `--profile full` for all 16.
 
 ## Make it yours
 

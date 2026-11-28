@@ -13,29 +13,30 @@ Ystack is meant to be copied, forked, and changed. Most changes belong in your o
 
 ## Making a change
 
-1. Read [docs/writing-skills.md](docs/writing-skills.md). It is the standard every skill is held to, with the checklist for a change.
+1. Read the [skill-writing guide](skills/write/references/writing-for-agents.md). It is the standard every skill is held to, with the checklist for a change.
 2. Keep one skill or one concern per pull request. Small PRs get reviewed sooner.
-3. Run the checks. Both run without model calls and also run in CI on Linux and macOS:
+3. Run the checks. They run without model calls and also run in CI on Linux and macOS:
 
    ```sh
    python3 tools/validate.py
    python3 tools/test_install.py
+   python3 tools/test_workflow_scripts.py
    ```
 
 4. If you changed a skill's `description`, run `python3 tools/eval_routing.py claude --single` (it uses model calls) and add a representative request to [tools/routing-cases.json](tools/routing-cases.json).
 5. If you changed what a workflow does, try it on a small real task and paste what happened in the PR. A routing check shows a skill is picked; it does not show the skill works.
-6. Push your topic branch to your fork and open the PR against `YasirKhan36/Ystack:main`. Fill in the evidence section so the maintainer can repeat your checks.
+6. Push your topic branch to your fork and open the PR against `YasirKhan36/Ystack:main`. Fill in the evidence section so I can repeat your checks.
 
 ## What gets merged
 
-The maintainer reviews every pull request and merges the ones that make Ystack better for its users. A PR is more likely to be merged when it:
+I read every pull request and merge the ones that make Ystack better for the people using it. A PR is more likely to land when it:
 
 - fixes a problem you can show: the request, what the agent did, and what it should have done;
 - keeps the skill short and makes every added line change what the agent does;
 - states a shared rule once, in `POLICY.md` or `shared/runtime.md`, instead of repeating it in each skill;
 - keeps personal preferences in Your rules, not in a skill.
 
-Changes that only suit one setup, or that add process without a clear gain, will usually be declined with a pointer to keeping them in a fork.
+Changes that only suit one setup, or that add process without a clear gain, usually belong in your fork, and I'll say so.
 
 ## Reporting a problem
 

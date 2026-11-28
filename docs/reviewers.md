@@ -1,6 +1,8 @@
 # Choosing your reviewers
 
-Ystack starts with Claude Opus and GPT Sol. Pick who reviews, how many people to ask, and how to reach them by editing the Reviewers table. `council` gives one fresh review to each row. [POLICY.md](../POLICY.md#reviewers)
+Ystack starts with Claude Opus and GPT Sol. Pick who reviews, how many reviewers to ask, and how to reach them by editing the Reviewers table. `council` gives one fresh review to each row. [POLICY.md](../POLICY.md#reviewers)
+
+The easiest way is to ask your agent, for example "add Gemini as a third reviewer" or "use only Opus for reviews". The rest of this page is what it changes.
 
 ## Where to edit
 
@@ -10,7 +12,7 @@ Ystack starts with Claude Opus and GPT Sol. Pick who reviews, how many people to
 | Which review gates a delivered PR | The **Delivery review** line in [POLICY.md](../POLICY.md#reviewers). It defaults to `council` in loop mode with GPT Sol. Write `council` for a panel of every row. |
 | How a default model family is started outside T3 Code | The `Outside T3 Code` routes in [shared/runtime.md](../shared/runtime.md) |
 | The brief and number of rounds | [skills/council/SKILL.md](../skills/council/SKILL.md). The findings and verdict format is in [shared/runtime.md](../shared/runtime.md#review-findings-and-verdicts). |
-| Which model reads a draft cold | The **Cold reader** line in [POLICY.md](../POLICY.md#reviewers), used by [Write cold check](../skills/write/references/cold-check.md). |
+| Which model reads a draft cold | The **Cold reader** line in [POLICY.md](../POLICY.md#reviewers), used by the [cold check in `write`](../skills/write/references/cold-check.md). |
 
 Start a new agent session to load the edited policy. Installed pointers already lead to the file in your checkout.
 
@@ -25,9 +27,7 @@ A row whose model no allowed route can reach is reported as missing in the counc
 
 ## Example: add Gemini as a third reviewer
 
-Use a route you already have access to. In T3 Code, choose a provider that offers Gemini in `orchestrator_capabilities`. Other harnesses can use a Gemini-capable subagent or a signed-in Gemini CLI.
-
-If your harness offers Gemini directly, the row needs no command:
+In T3 Code, choose a provider that offers Gemini in `orchestrator_capabilities`. Other harnesses can use a subagent that runs Gemini. Either way, the row needs no command:
 
 ```markdown
 | Reviewer | Model | Effort | Route |
@@ -36,14 +36,6 @@ If your harness offers Gemini directly, the row needs no command:
 | GPT Sol | latest GPT Sol | high | default |
 | Gemini | latest Gemini Pro | high | the harness's Gemini provider |
 ```
-
-Outside T3 Code, name the CLI command in the row if that is your reviewer route. Give it a saved review brief and use plan mode for the read-only pass.
-
-```markdown
-| Gemini | latest Gemini Pro | high | `gemini --approval-mode plan -m <model> -p "Follow the review brief on stdin." < <brief.md> > <out.md>` run in the repository |
-```
-
-Check that your version supports `plan` with `gemini --help`. When a route does not support the requested effort, report the effort it actually used. [Gemini CLI reference](https://github.com/google-gemini/gemini-cli/blob/main/docs/cli/cli-reference.md)
 
 Now `council` starts three members and reconciles three verdicts.
 

@@ -36,8 +36,11 @@ Workflows that link to other skills, such as `full-stop`, need the whole checkou
 
 | Command | What it proves |
 |---|---|
-| `python3 tools/validate.py` | Frontmatter, Codex metadata, links, symlinks, script syntax, and profiles are all consistent, and the README mentions every skill. Add `--installed` to check the selected skills and parse existing Codex or Claude Code configuration. Use `--profile lean` for a lean install and repeat any `--harness` selection. |
+| `python3 tools/validate.py` | Checks frontmatter and Codex metadata fields, Markdown links, symlinks, Bash and Python syntax, and the lean profile. README catalog gaps are warnings. Add `--installed` to check policy pointers and selected skill links, report preserved personal skills, and parse existing Codex or Claude Code configuration. Use `--profile lean` for a lean install and repeat any `--harness` selection. |
 | `python3 tools/test_install.py` | Repeat installs, profile switches, rollback, and plugin changes behave correctly in a throwaway home folder. Companion setup, the Council snapshot helper, and the pre-push check run in temporary Git repositories. |
+| `python3 tools/test_workflow_scripts.py` | Exercises the PR watcher with local fixtures, verifies workflow helpers, and runs the visual companion on loopback when Node.js is available. |
 | `python3 tools/eval_routing.py claude --single` | A model that sees only the skill descriptions picks the expected skill, or none, for each case in `tools/routing-cases.json`. Use `codex <binary>` to test GPT. This one makes model calls. |
 
-[CI](../.github/workflows/checks.yml) runs the first two checks on Linux and macOS for every PR and push to `main`. It makes no model calls.
+Routing runs on November 28, 2026 sent all 80 cases to Claude Sonnet in one batch and scored 76 to 78. Most misses were writing-adjacent requests that went to `write` when no skill was expected. One run sent an essay-ordering request to `hash-out`, a call, when none was expected.
+
+[CI](../.github/workflows/checks.yml) runs the first three checks on Linux and macOS for every PR and push to `main`. It makes no model calls.

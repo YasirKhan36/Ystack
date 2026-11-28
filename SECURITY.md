@@ -1,6 +1,6 @@
 # Security
 
-Ystack is Markdown instructions plus a small Python installer. Skills tell coding agents to run commands, open pull requests, and start other agents, so an instruction that could make an agent leak secrets, run something destructive, or act outside what the user authorized counts as a security problem here.
+Ystack is Markdown instructions plus a small Python installer and a few bundled scripts. Skills tell coding agents to run commands, open pull requests, and start other agents, so an instruction that could make an agent leak secrets, run something destructive, or act outside what the user authorized counts as a security problem here.
 
 ## Reporting a problem
 

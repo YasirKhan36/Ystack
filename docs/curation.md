@@ -5,7 +5,7 @@ Ystack started from three public collections, all MIT licensed, and adds skills 
 - **[Superpowers](https://github.com/obra/superpowers/tree/22f0b463e7a5e579904dd6211a520321035526f7)** 7.0.1 by Jesse Vincent: disciplined engineering workflows for debugging, TDD, plans, and review.
 - **[Matt Pocock's skills](https://github.com/mattpocock/skills/tree/5863806dd4e15c63174bee4e7515a4256792ecfa)** 1.2.3: interviews, planning, debugging, and writing workflows.
 - **[TStack](https://github.com/t3dotgg/tstack/tree/11e37a74d0a6868c121cd0910ab2b3bd9873b92a)** by Theo Browne: pull-request workflows for T3 Code.
-- **Written here:** `companion` and `write` (includes the former `cold-read` workflow).
+- **Written here:** `companion`, `step-back`, and `write`, which absorbed the former `human` and `cold-read` skills.
 
 ## How the cuts were made
 
@@ -16,7 +16,7 @@ Where two collections covered the same job, the stronger workflow became the bas
 - It encoded a preference that belongs in the user's own rules.
 - It opened a debate rather than giving steps that are right every time.
 
-Personal preferences such as attribution, branch names, and which models review live in the Your rules section of [`POLICY.md`](../POLICY.md), not in any skill. The skills were rewritten in the shape used by [pstack](https://github.com/cursor/plugins/tree/main/pstack) and Anthropic's [skill-authoring guidance](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices): one job per skill, concrete steps, shared rules stated once, and a `**Reply:**` line that defines done. See [writing skills](writing-skills.md).
+Personal preferences such as attribution, branch names, and which models review live in the Your rules section of [`POLICY.md`](../POLICY.md), not in any skill. The skills were rewritten in the shape used by [pstack](https://github.com/cursor/plugins/tree/main/pstack) and Anthropic's [skill-authoring guidance](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices): one job per skill, concrete steps, shared rules stated once, and a `**Reply:**` line that defines done. See the [skill-writing guide](../skills/write/references/writing-for-agents.md).
 
 ## Superpowers
 
@@ -36,7 +36,7 @@ Personal preferences such as attribution, branch names, and which models review 
 | `using-superpowers` | Dropped: Harnesses already choose skills by their descriptions, so a router skill only repeats them. |
 | `verification-before-completion` | Kept as `receipts` |
 | `writing-plans` | Kept as `game-plan` |
-| `writing-skills` | Adapted: Maintainer guidance in the `write` skill, linked from docs/writing-skills.md. |
+| `writing-skills` | Adapted: Maintainer guidance in the `write` skill. |
 
 ## Matt Pocock's skills
 
@@ -74,7 +74,7 @@ Personal preferences such as attribution, branch names, and which models review 
 | `wayfinder` | Dropped: A heavy tracker workflow for rare multi-session efforts. |
 | `wizard` | Dropped: Too narrow a job for a general stack. |
 | `writing-beats` | Dropped: A personal writing workflow, not engineering work. |
-| `writing-for-agents` | Adapted: Maintainer guidance in the `write` skill, linked from docs/writing-skills.md. |
+| `writing-for-agents` | Adapted: Maintainer guidance in the `write` skill. |
 | `writing-fragments` | Dropped: A personal writing workflow, not engineering work. |
 | `writing-shape` | Dropped: A personal writing workflow, not engineering work. |
 

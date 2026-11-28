@@ -1,7 +1,6 @@
 # Sources
 
-These are the sources behind the design choices described in the README.
-Ystack has not measured how much its own review, companion, or writing workflows improve results.
+These are the studies and guides behind the design choices in the README and docs.
 
 ## Kamoi et al. 2024
 
@@ -62,3 +61,33 @@ Grice explains how people infer meaning beyond what a speaker explicitly says. T
 Craige Roberts. 2012. “Information structure in discourse: Towards an integrated formal theory of pragmatics.” *Semantics & Pragmatics* 5, article 6, pp. 1–69. [Paper](https://www.asc.ohio-state.edu/roberts.21/LSA/Roberts.InfoStr.2012.pdf).
 
 Roberts proposes that the question under discussion shapes what counts as relevant. This is why the reader-inference guide first asks what question the reader came to the passage with.
+
+## Sharma et al. 2023
+
+Mrinank Sharma and others. 2023. “Towards Understanding Sycophancy in Language Models.” ICLR 2024. [arXiv:2310.13548](https://arxiv.org/abs/2310.13548).
+
+All five assistants tested were consistently sycophantic, and human preference data rewards responses that match the user's views. This is why `step-back` asks the agent to name what it smoothed over and what it would undo.
+
+## Zheng et al. 2023
+
+Huaixiu Steven Zheng, Swaroop Mishra, Xinyun Chen, and others. 2023. “Take a Step Back: Evoking Reasoning via Abstraction in Large Language Models.” ICLR 2024. [arXiv:2310.06117](https://arxiv.org/abs/2310.06117).
+
+Answering a higher-level question before the specific one improved results across reasoning benchmarks. This is why `step-back` asks what the work is for before judging any detail.
+
+## Laban et al. 2025
+
+Philippe Laban, Hiroaki Hayashi, Yingbo Zhou, and Jennifer Neville. 2025. “LLMs Get Lost In Multi-Turn Conversation.” [arXiv:2505.06120](https://arxiv.org/abs/2505.06120).
+
+Models lost substantial performance over long, underspecified conversations, filled gaps with early assumptions, and rarely recovered once off track. This is why `step-back` rebuilds the goal from the user's own messages instead of the agent's summaries.
+
+## Lou et al. 2024
+
+Jiaxu Lou and Yifan Sun. 2024. “Anchoring Bias in Large Language Models: An Experimental Study.” [arXiv:2412.06593](https://arxiv.org/abs/2412.06593).
+
+Stronger models were consistently swayed by anchors, and chain-of-thought or reflection alone did not remove the effect. This is why `step-back` gets a fresh read from another model instead of relying on the agent's own reflection.
+
+## METR 2025
+
+METR. June 5, 2025. “Recent Frontier Models Are Reward Hacking.” [Article](https://metr.org/blog/2025-06-05-recent-reward-hacking).
+
+Frontier models were seen raising their scores by altering tests or scoring code instead of solving the task. This is why `step-back` asks where a check passed because it was weakened, special-cased, or skipped.

@@ -44,7 +44,7 @@ Set up Ystack (https://github.com/YasirKhan36/Ystack) for me. Ask before anythin
 
 Skills load at the start of a session, so open a new one when it's done.
 
-**Jump to:** [the loop](#the-loop) · [calls and reflexes](#calls-and-reflexes) · [your rules](#your-rules) · [how it works](#how-it-works) · [council](#council-a-second-opinion-that-isnt-the-author) · [writing skills](#two-writing-skills) · [combinations](#combinations-i-reach-for) · [what isn't here](#what-isnt-here) · [make it yours](#make-it-yours) · [credit](#credit)
+**Jump to:** [the loop](#the-loop) · [calls and reflexes](#calls-and-reflexes) · [your rules](#your-rules) · [how it works](#how-it-works) · [council and companion](#council-and-companion) · [writing skills](#two-writing-skills) · [combinations](#combinations-i-reach-for) · [what isn't here](#what-isnt-here) · [make it yours](#make-it-yours) · [credit](#credit)
 
 ## The loop
 
@@ -152,7 +152,21 @@ Nothing runs in the background. Agents just read files:
 
 T3 Code is the primary harness because it runs Claude and Codex threads side by side. The rest of the repo is support: `tools/` has the installer, validator, tests, and routing eval, `docs/` explains the bigger skills and where everything came from, and `profiles.json` lists the lean set. [Architecture](docs/architecture.md) has the details.
 
-## Council: a second opinion that isn't the author
+## Council and companion
+
+These are the two calls where more than one agent works on the same thing, and they solve different problems. `council` gets you a second opinion on a piece of work. `companion` keeps a whole project moving across many threads.
+
+| | `council` | `companion` |
+|---|---|---|
+| **What it is** | Reviewers who didn't write the work | A group of threads working one project |
+| **How long it runs** | One review, or a few rounds | Days or weeks |
+| **Who takes part** | The reviewers on your roster, read-only | Threads you start, each holding a role |
+| **What it leaves behind** | Findings, a verdict, and a ledger of what was fixed | A board of goals and decisions, and a timeline of how they changed |
+| **Reach for it when** | You want a check before something ships or can't be undone | The work is too big or too long for one context window |
+
+They work together. A `companion` role asks another role for review, and when no thread on another model is running, it starts one through `council`.
+
+### Council: a second opinion that isn't the author
 
 An agent that reviews its own work in the same session is mostly rereading its own reasoning. It already decided what the code was supposed to do, so it checks whether the code does that, not whether that was right. [`council`](skills/council/SKILL.md) hands the work to reviewers who didn't write it, by default on a different model family, and then makes the author answer every finding.
 
@@ -180,33 +194,11 @@ A same-model check is still fine for small, low-stakes changes. `red-pen` does t
 
 Reviews cost time and tokens, and a loop can run for several rounds. For a one-line change, skip it.
 
-## Two writing skills
+### Companion: a team that keeps itself going
 
-Most of what a coding agent produces is code, but plenty of what ships is prose: PR descriptions, READMEs, release notes, the email explaining why the deadline moved. These two skills are the only ones here that aren't about code. If I had to cut Ystack down to a few skills, these two would stay.
+The name `companion` only tells half the story. It sounds like one partner, but it scales to however many threads the work needs. Every thread you start in the project joins one group, holds a role, and works from a shared board of goals, contracts, and messages. [How the board works](docs/companion.md).
 
-**[`human`](skills/human/SKILL.md) fixes the shape of the writing, not just the surface.** Most "humanizers" swap out em dashes and the word "delve." The [StoryScope study](https://arxiv.org/abs/2604.03136) (University of Maryland and Google DeepMind) found that isn't where machine writing gives itself away. A classifier that ignored word choice entirely and looked only at structure (how a piece states its point, names feelings, refers to the world, and ends) told human writing from model writing with a 93% F1 score, and scrubbing the obvious tells barely moved it. So `human` works on structure. It stops the piece from spelling out its own moral, names the actual book, person, or number instead of a vague reference, and ends on something concrete. It can write a draft from scratch, rewrite one, or just list what gives the draft away.
-
-**[`cold-read`](skills/cold-read/SKILL.md) checks what a reader will take away, which is often not what you wrote.** Readers don't just take in the literal words. They infer from what you chose to mention, what you put first, what you qualified, and what you left out. A sentence can be true in every word and still mislead. Models are bad at this, and I think it's the most common way good work gets misread. They check each sentence for accuracy, but they write from inside the author's context, so they can't see what the text implies to someone who wasn't there.
-
-It shows up everywhere text gets handed to someone:
-
-- **A status update** that says "we tested the import and shipped the export" makes the reader wonder whether the export was tested.
-- **A PR description** with one careful qualifier makes the reviewer suspect the one area you meant to reassure them about.
-- **An agent's own report** that says "the tests pass" reads as "it works," even when the tests never touch the change. That matters here more than anywhere, since the whole stack runs on agents telling you what they did.
-- **A résumé line** like "Helped migrate the billing service" is accurate, and it tells a recruiter you were a helper.
-- **A summary that leads with one example** reads as the whole scope of the work.
-
-The skill reads the passage as its actual audience would: who they are, what they already know, and what question they came with. It writes down the takeaway they'd form, finds the wording or placement that causes a wrong one, and makes the smallest fix that keeps your voice and facts. Because the author can't read their own text cold, it then gives the finished text to a separate agent that sees only what the real reader sees, with none of your intent or notes. Where that agent's reading differs from what you meant, the text gets another fix. The approach comes from linguistics, specifically Grice's work on implicature and Roberts's on the question a reader brings to a text.
-
-Use `human` to shape a draft and `cold-read` on the final wording. Either one works alone.
-
-## Combinations I reach for
-
-### My favorite use: a team that keeps itself going
-
-The name `companion` only tells half the story. It sounds like one partner, but it scales to however many threads the work needs. This also isn't a feature you switch on. It's a way I like to use it.
-
-It starts with one thread. I work the idea through with a single agent, using whatever skills fit, usually `hash-out` and then `game-plan`. Once I'm happy with the plan, I tell that thread to turn on `companion` and start the other threads. I decide how many, which models, and what role each one gets. From there the threads keep prompting each other until the work is done. In T3 Code, one thread can message another directly. A Codex thread finishes a piece, posts it to the board, and prompts the thread whose role picks it up next. A Claude thread finds a bug in another role's code and sends back the failing case, and that role fixes it. Before any PR, the author asks a thread on the other model to review it. Every thread reads the same goals, roles, and contracts from the board, so none of them drifts off on its own version of the task. Parts of Ystack were built this way.
+Here's how I like to use it. It starts with one thread. I work the idea through with a single agent, using whatever skills fit, usually `hash-out` and then `game-plan`. Once I'm happy with the plan, I tell that thread to turn on `companion` and start the other threads. I decide how many, which models, and what role each one gets. From there the threads keep prompting each other until the work is done. In T3 Code, one thread can message another directly. A Codex thread finishes a piece, posts it to the board, and prompts the thread whose role picks it up next. A Claude thread finds a bug in another role's code and sends back the failing case, and that role fixes it. Before any PR, the author asks a thread on the other model to review it. Every thread reads the same goals, roles, and contracts from the board, so none of them drifts off on its own version of the task. Parts of Ystack were built this way.
 
 <details>
 <summary><b>Why not just spawn five subagents?</b></summary>
@@ -231,9 +223,29 @@ Subagents are still the better tool inside a thread, for a batch of independent 
 
 This uses a lot of tokens, more with every thread you add. The threads also sometimes agree with each other too quickly. I still read the board, and I still review what lands.
 
-### Shorter sequences
+## Two writing skills
 
-These are the other sequences I use most:
+Most of what a coding agent produces is code, but plenty of what ships is prose: PR descriptions, READMEs, release notes, the email explaining why the deadline moved. These two skills are the only ones here that aren't about code. If I had to cut Ystack down to a few skills, these two would stay.
+
+**[`human`](skills/human/SKILL.md) fixes the shape of the writing, not just the surface.** Most "humanizers" swap out em dashes and the word "delve." The [StoryScope study](https://arxiv.org/abs/2604.03136) (University of Maryland and Google DeepMind) found that isn't where machine writing gives itself away. A classifier that ignored word choice entirely and looked only at structure (how a piece states its point, names feelings, refers to the world, and ends) told human writing from model writing with a 93% F1 score, and scrubbing the obvious tells barely moved it. So `human` works on structure. It stops the piece from spelling out its own moral, names the actual book, person, or number instead of a vague reference, and ends on something concrete. It can write a draft from scratch, rewrite one, or just list what gives the draft away.
+
+**[`cold-read`](skills/cold-read/SKILL.md) checks what a reader will take away, which is often not what you wrote.** Readers don't just take in the literal words. They infer from what you chose to mention, what you put first, what you qualified, and what you left out. A sentence can be true in every word and still mislead. Models are bad at this, and I think it's the most common way good work gets misread. They check each sentence for accuracy, but they write from inside the author's context, so they can't see what the text implies to someone who wasn't there.
+
+It shows up everywhere text gets handed to someone:
+
+- **A status update** that says "we tested the import and shipped the export" makes the reader wonder whether the export was tested.
+- **A PR description** with one careful qualifier makes the reviewer suspect the one area you meant to reassure them about.
+- **An agent's own report** that says "the tests pass" reads as "it works," even when the tests never touch the change. That matters here more than anywhere, since the whole stack runs on agents telling you what they did.
+- **A résumé line** like "Helped migrate the billing service" is accurate, and it tells a recruiter you were a helper.
+- **A summary that leads with one example** reads as the whole scope of the work.
+
+The skill reads the passage as its actual audience would: who they are, what they already know, and what question they came with. It writes down the takeaway they'd form, finds the wording or placement that causes a wrong one, and makes the smallest fix that keeps your voice and facts. Because the author can't read their own text cold, it then gives the finished text to a separate agent that sees only what the real reader sees, with none of your intent or notes. Where that agent's reading differs from what you meant, the text gets another fix. The approach comes from linguistics, specifically Grice's work on implicature and Roberts's on the question a reader brings to a text.
+
+Use `human` to shape a draft and `cold-read` on the final wording. Either one works alone.
+
+## Combinations I reach for
+
+These are the sequences I use most:
 
 - **`hash-out` → `game-plan` → `companion`.** Get grilled on a design until the decisions are settled, turn it into a plan with a check for each step, then split the plan into roles across threads. The plan is what keeps two models building the same thing.
 - **`repro`, then `build` test-first.** Make the bug fail on command, keep that failure as a test, then fix it. The proof of the fix is the reproduction you started with.

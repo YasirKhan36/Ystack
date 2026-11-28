@@ -1,0 +1,6 @@
+interface:
+  display_name: "Step Back"
+  short_description: "Stop and reassess the whole direction of the work against the user's goal"
+  default_prompt: "Use the step-back skill for this task."
+policy:
+  allow_implicit_invocation: true

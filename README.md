@@ -276,6 +276,7 @@ profiles.json        the lean set
 tools/               installer, validator, installer tests, routing eval
 docs/                how shipping, reviews, and companion work; curation; architecture; reviewers; writing skills
 LICENSE              MIT, for everything written here
+NOTICE               what's adapted from upstream, and under which license
 licenses/            the upstream MIT licenses
 ```
 

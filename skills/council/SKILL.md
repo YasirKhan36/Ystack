@@ -20,7 +20,7 @@ A council request grants permission to review. Edit files, push, or update a PR 
 
 Isolate the change with `git status --short` and keep unrelated work out of scope. Fetch, then take the base from the PR (`gh pr view <n> --json baseRefName,headRefOid`, then `git merge-base HEAD origin/<base>`) or from the default branch. For a design that has no code yet, review the document.
 
-If the user asked for fixes, fix what you already know about and run the covering checks first. Record the revision: a commit SHA, or the staged, unstaged, and untracked files in scope. Do not edit those files while a review runs.
+If the user asked for fixes, fix what you already know about and run the covering checks first. For a UI change, capture before-and-after screenshots of the changed screens and give them to every reviewer with the brief, so they can judge what users will see, not only the code. Record the revision: a commit SHA, or the staged, unstaged, and untracked files in scope. Do not edit those files while a review runs.
 
 ## 2. Start the reviewers
 

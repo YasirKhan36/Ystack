@@ -1,0 +1,6 @@
+interface:
+  display_name: "Clean Room"
+  short_description: "Reuse or create an isolated git worktree and record who owns it"
+  default_prompt: "Use the clean-room skill for this task."
+policy:
+  allow_implicit_invocation: true

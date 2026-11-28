@@ -1,0 +1,6 @@
+interface:
+  display_name: "Hash Out"
+  short_description: "Brainstorm or grill an idea in rounds until every decision is settled"
+  default_prompt: "Use the hash-out skill for this task."
+policy:
+  allow_implicit_invocation: true

@@ -1,0 +1,31 @@
+name: Skill problem
+description: A skill misfired, gave a wrong instruction, or was not picked when it should have been.
+labels: ["bug"]
+body:
+  - type: input
+    id: skill
+    attributes:
+      label: Skill
+      placeholder: repro
+    validations:
+      required: true
+  - type: input
+    id: harness
+    attributes:
+      label: Harness and model
+      placeholder: Claude Code, Claude Opus
+    validations:
+      required: true
+  - type: textarea
+    id: request
+    attributes:
+      label: What you asked
+      description: The request you gave the agent. Remove secrets and private paths.
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened, and what should have happened
+    validations:
+      required: true

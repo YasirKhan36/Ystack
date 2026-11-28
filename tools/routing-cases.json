@@ -1,0 +1,448 @@
+[
+ {
+  "prompt": "can you look over my uncommitted changes before I push",
+  "expect": [
+   "red-pen"
+  ]
+ },
+ {
+  "prompt": "the login test started failing after yesterday's merge, figure out why",
+  "expect": [
+   "repro"
+  ]
+ },
+ {
+  "prompt": "turn these lecture slides on photosynthesis into something I can study from for my midterm",
+  "expect": [
+   "none"
+  ]
+ },
+ {
+  "prompt": "this paragraph sounds like chatgpt wrote it, can you fix that",
+  "expect": [
+   "human"
+  ]
+ },
+ {
+  "prompt": "does this resume bullet make it sound like I only did the frontend?",
+  "expect": [
+   "cold-read"
+  ]
+ },
+ {
+  "prompt": "full send this fix",
+  "expect": [
+   "full-send"
+  ]
+ },
+ {
+  "prompt": "full stop on this one, get it ready and I'll merge it myself",
+  "expect": [
+   "full-stop"
+  ]
+ },
+ {
+  "prompt": "Sam's PR has been stalled for two weeks, take it over and finish it",
+  "expect": [
+   "takeover"
+  ]
+ },
+ {
+  "prompt": "keep an eye on my PR until CI is green and reviewers are happy",
+  "expect": [
+   "babysit"
+  ]
+ },
+ {
+  "prompt": "open a PR for this branch",
+  "expect": [
+   "none"
+  ]
+ },
+ {
+  "prompt": "I'm in the middle of a rebase and git says there's a conflict in api.ts",
+  "expect": [
+   "none"
+  ]
+ },
+ {
+  "prompt": "I want to build a habit tracker app but I'm not sure what it should do yet, poke holes in my idea",
+  "expect": [
+   "hash-out"
+  ]
+ },
+ {
+  "prompt": "here's the spec in docs/spec.md, go build it",
+  "expect": [
+   "build"
+  ]
+ },
+ {
+  "prompt": "break this spec into tickets we can pick up one at a time",
+  "expect": [
+   "game-plan"
+  ]
+ },
+ {
+  "prompt": "write up what we just agreed on as a spec document",
+  "expect": [
+   "game-plan",
+   "none"
+  ]
+ },
+ {
+  "prompt": "write a step-by-step implementation plan for adding OAuth, based on the requirements doc",
+  "expect": [
+   "game-plan"
+  ]
+ },
+ {
+  "prompt": "write the failing tests first for the parser change, then make them pass",
+  "expect": [
+   "build"
+  ]
+ },
+ {
+  "prompt": "get independent reviews of this design from both Opus and Sol",
+  "expect": [
+   "council"
+  ]
+ },
+ {
+  "prompt": "run a council on this diff with my configured Gemini, Opus, and Sol reviewers",
+  "expect": [
+   "council"
+  ]
+ },
+ {
+  "prompt": "why did my last agent session take three hours and keep redoing the same step?",
+  "expect": [
+   "none"
+  ]
+ },
+ {
+  "prompt": "these three refactors don't touch the same files, run them at the same time",
+  "expect": [
+   "build"
+  ]
+ },
+ {
+  "prompt": "we keep calling the same thing 'account' in one place and 'customer' in another, sort out our vocabulary",
+  "expect": [
+   "none"
+  ]
+ },
+ {
+  "prompt": "implementation is done, merge the branch and clean up the worktree",
+  "expect": [
+   "clean-room",
+   "none"
+  ]
+ },
+ {
+  "prompt": "stop Claude Code from ever running git push --force on this machine",
+  "expect": [
+   "none"
+  ]
+ },
+ {
+  "prompt": "I'm almost out of context, write something so a fresh agent can pick up where we are",
+  "expect": [
+   "handoff"
+  ]
+ },
+ {
+  "prompt": "post a comment on issue 12 saying it's fixed in the latest release",
+  "expect": [
+   "none"
+  ]
+ },
+ {
+  "prompt": "help me turn my weekly invoicing routine into a repeatable workflow I can hand off",
+  "expect": [
+   "none"
+  ]
+ },
+ {
+  "prompt": "get rid of the `as User` casts in our test fixtures with something type-safe",
+  "expect": [
+   "none"
+  ]
+ },
+ {
+  "prompt": "this PR is four months old, bring it up to date with main",
+  "expect": [
+   "takeover",
+   "none"
+  ]
+ },
+ {
+  "prompt": "hack together a quick throwaway version so I can feel whether this drag-and-drop interaction works",
+  "expect": [
+   "none"
+  ]
+ },
+ {
+  "prompt": "how does Postgres implement advisory locks? I want an answer that cites the docs and source",
+  "expect": [
+   "none"
+  ]
+ },
+ {
+  "prompt": "set up husky and lint-staged so files get formatted on commit",
+  "expect": [
+   "none"
+  ]
+ },
+ {
+  "prompt": "configure which labels this repo uses for triage and where its issues live",
+  "expect": [
+   "none"
+  ]
+ },
+ {
+  "prompt": "run a review loop on this branch until the reviewer approves",
+  "expect": [
+   "council"
+  ]
+ },
+ {
+  "prompt": "teach me Rust ownership over a few sessions, starting from the basics",
+  "expect": [
+   "none"
+  ]
+ },
+ {
+  "prompt": "I need our client to answer a bunch of questions about their requirements, draft something I can send them",
+  "expect": [
+   "none"
+  ]
+ },
+ {
+  "prompt": "go through the new GitHub issues and sort out which ones we should act on",
+  "expect": [
+   "none"
+  ]
+ },
+ {
+  "prompt": "do this in an isolated checkout so it doesn't mess with my working tree",
+  "expect": [
+   "clean-room"
+  ]
+ },
+ {
+  "prompt": "which of my skills should I use to go from idea to merged PR?",
+  "expect": [
+   "none"
+  ]
+ },
+ {
+  "prompt": "that explanation made no sense to me, try again",
+  "expect": [
+   "none"
+  ]
+ },
+ {
+  "prompt": "map out this six-month database migration so we can make the decisions one at a time",
+  "expect": [
+   "game-plan",
+   "none"
+  ]
+ },
+ {
+  "prompt": "walk me through moving my domain's DNS to Cloudflare, I'll do the clicking",
+  "expect": [
+   "none"
+  ]
+ },
+ {
+  "prompt": "write a skill file for our deploy process so agents follow it",
+  "expect": [
+   "none"
+  ]
+ },
+ {
+  "prompt": "I have some loose thoughts for a blog post about burnout, help me get them down before I organize anything",
+  "expect": [
+   "none"
+  ]
+ },
+ {
+  "prompt": "I have a pile of notes for an essay, help me figure out the order the argument should go in",
+  "expect": [
+   "none"
+  ]
+ },
+ {
+  "prompt": "where should the boundaries go in this payments module so it's easy to test?",
+  "expect": [
+   "none"
+  ]
+ },
+ {
+  "prompt": "start the companion board for this project",
+  "expect": [
+   "companion"
+  ]
+ },
+ {
+  "prompt": "enforce that other packages only import from each package's index.ts",
+  "expect": [
+   "none"
+  ]
+ },
+ {
+  "prompt": "scaffold a new AI Hero exercise for the streaming lesson",
+  "expect": [
+   "none"
+  ]
+ },
+ {
+  "prompt": "before you tell me it's fixed, actually confirm the tests pass",
+  "expect": [
+   "receipts"
+  ]
+ },
+ {
+  "prompt": "the API is slow under load and I don't know why",
+  "expect": [
+   "repro"
+  ]
+ },
+ {
+  "prompt": "reviewer left comments on my PR, go address them",
+  "expect": [
+   "red-pen",
+   "babysit"
+  ]
+ },
+ {
+  "prompt": "what's 17 times 23?",
+  "expect": [
+   "none"
+  ]
+ },
+ {
+  "prompt": "rename the variable user_name to userName in utils.py",
+  "expect": [
+   "none"
+  ]
+ },
+ {
+  "prompt": "what time zone is Calgary in?",
+  "expect": [
+   "none"
+  ]
+ },
+ {
+  "prompt": "explain what a monad is in one paragraph",
+  "expect": [
+   "none"
+  ]
+ },
+ {
+  "prompt": "fix the typo 'recieve' in the README",
+  "expect": [
+   "none"
+  ]
+ },
+ {
+  "prompt": "write me a haiku about autumn",
+  "expect": [
+   "none"
+  ]
+ },
+ {
+  "prompt": "convert this CSV to JSON",
+  "expect": [
+   "none"
+  ]
+ },
+ {
+  "prompt": "summarize the notes from today's team meeting",
+  "expect": [
+   "none"
+  ]
+ },
+ {
+  "prompt": "make me a cheat sheet for my chemistry final from these lecture PDFs",
+  "expect": [
+   "none"
+  ]
+ },
+ {
+  "prompt": "commit this and push it",
+  "expect": [
+   "none"
+  ]
+ },
+ {
+  "prompt": "write a commit message for these changes",
+  "expect": [
+   "none"
+  ]
+ },
+ {
+  "prompt": "what does this function do?",
+  "expect": [
+   "none"
+  ]
+ },
+ {
+  "prompt": "npm install fails with ERESOLVE, figure it out",
+  "expect": [
+   "repro"
+  ]
+ },
+ {
+  "prompt": "make the README sound less robotic",
+  "expect": [
+   "human"
+  ]
+ },
+ {
+  "prompt": "check that my cover letter doesn't make it sound like I led the whole team",
+  "expect": [
+   "cold-read"
+  ]
+ },
+ {
+  "prompt": "add a unit test for the date parser",
+  "expect": [
+   "none",
+   "build"
+  ]
+ },
+ {
+  "prompt": "I'm not sure whether to use websockets or polling for notifications, help me decide",
+  "expect": [
+   "hash-out",
+   "none"
+  ]
+ },
+ {
+  "prompt": "review this PR: https://github.com/acme/api/pull/88",
+  "expect": [
+   "red-pen"
+  ]
+ },
+ {
+  "prompt": "translate this paragraph into French",
+  "expect": [
+   "none"
+  ]
+ },
+ {
+  "prompt": "explain how git rebase works",
+  "expect": [
+   "none"
+  ]
+ },
+ {
+  "prompt": "draft an email to my landlord about the broken heater",
+  "expect": [
+   "none",
+   "human"
+  ]
+ }
+]

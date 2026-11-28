@@ -1,0 +1,6 @@
+interface:
+  display_name: "Handoff"
+  short_description: "Write a continuation brief or hand work to a background agent"
+  default_prompt: "Use the handoff skill for this task."
+policy:
+  allow_implicit_invocation: true

@@ -1,0 +1,14 @@
+.DS_Store
+__pycache__/
+*.pyc
+
+# Local install state: backups of personal config and the install record.
+backups/
+installation.json
+
+# Local build logs, discovery probe output, and scratch notes. Probe output
+# contains account details and machine paths.
+research/
+
+# Local upstream clones and snapshots used while curating. Not published.
+sources/

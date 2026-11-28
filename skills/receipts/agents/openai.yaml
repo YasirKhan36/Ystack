@@ -1,0 +1,6 @@
+interface:
+  display_name: "Receipts"
+  short_description: "Back every done, fixed, or passing claim with fresh observed evidence"
+  default_prompt: "Use the receipts skill for this task."
+policy:
+  allow_implicit_invocation: true

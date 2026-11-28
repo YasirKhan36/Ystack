@@ -1,0 +1,6 @@
+interface:
+  display_name: "Repro"
+  short_description: "Build a tight red loop, find the root cause, and prove the fix"
+  default_prompt: "Use the repro skill for this task."
+policy:
+  allow_implicit_invocation: true

@@ -1,0 +1,6 @@
+interface:
+  display_name: "Human"
+  short_description: "Write or rewrite text so it reads human, not AI-shaped"
+  default_prompt: "Use the human skill for this task."
+policy:
+  allow_implicit_invocation: true

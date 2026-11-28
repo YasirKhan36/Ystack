@@ -1,0 +1,6 @@
+interface:
+  display_name: "Cold Read"
+  short_description: "Check what readers will assume from your wording"
+  default_prompt: "Use the cold-read skill for this task."
+policy:
+  allow_implicit_invocation: true

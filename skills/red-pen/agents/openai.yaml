@@ -1,0 +1,6 @@
+interface:
+  display_name: "Red Pen"
+  short_description: "Review a change with one findings contract, or act on review feedback"
+  default_prompt: "Use the red-pen skill for this task."
+policy:
+  allow_implicit_invocation: true

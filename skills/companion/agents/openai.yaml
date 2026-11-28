@@ -1,0 +1,6 @@
+interface:
+  display_name: "Companion"
+  short_description: "A project run by several agent threads through one shared board"
+  default_prompt: "Use the companion skill for this task."
+policy:
+  allow_implicit_invocation: true

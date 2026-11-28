@@ -1,0 +1,6 @@
+interface:
+  display_name: "Game Plan"
+  short_description: "Write a repo-specific implementation plan with checkable tasks"
+  default_prompt: "Use the game-plan skill for this task."
+policy:
+  allow_implicit_invocation: true

@@ -1,0 +1,19 @@
+name: Install or tooling problem
+description: The installer, validator, tests, or a harness integration did not work.
+labels: ["bug"]
+body:
+  - type: input
+    id: environment
+    attributes:
+      label: OS, Python version, and harnesses installed
+      placeholder: macOS 15, Python 3.12, Claude Code and Codex
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: Command and output
+      description: The command you ran and its output. Remove secrets and private paths.
+      render: shell
+    validations:
+      required: true

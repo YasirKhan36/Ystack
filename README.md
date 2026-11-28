@@ -62,9 +62,11 @@ Everything else is either yours to decide, in [your rules](#your-rules), or some
 
 ## Calls and reflexes
 
-The skills come in two kinds. **Calls** are the 10 you ask for by name. **Reflexes** are the 6 the agent loads on its own when your request matches them.
+Ten are **calls**, skills you name when you want that workflow. The other six are **reflexes**, which the agent is meant to pick up on its own when the work calls for them. "Meant to" is doing some work in that sentence. A skill is an instruction, not a guarantee, and a model deep into a long session will sometimes skip one. When it matters, name the skill.
 
 ### Calls
+
+Calls are the skills you make on purpose. Name one when you want that workflow.
 
 ```
 council: what would you block this change on?
@@ -94,9 +96,7 @@ humanize this cover letter.
 
 ### Reflexes
 
-The other 6 skills are reflexes. The agent is meant to pick them up on its own when the work calls for them. "Meant to" is doing some work in that sentence. A skill is an instruction, not a guarantee, and a model deep into a long session will sometimes skip one. When it matters, name the skill.
-
-You usually won't need to, though. Every harness shows the agent each skill's one-line description at the start of a session, and the agent loads a skill when your request matches it. The descriptions are written around situations, not commands, so plain requests are enough:
+Reflexes fire by themselves. Ask for the outcome and the agent picks up the right one: a failing reproduction before a fix, an isolated checkout before risky work, proof before it says done, and a watch on CI after a push. You can name any of them, but you never have to remember one. Every harness shows the agent each skill's one-line description at the start of a session, and the agent loads a skill when your request matches it. The descriptions are written around situations, not commands, so plain requests are enough:
 
 **"The date parser returns the wrong day for timestamps near midnight. Fix it."**
 - `repro` makes the wrong day show up on command before the agent touches the parser.

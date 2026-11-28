@@ -61,6 +61,8 @@ for name, path in skills.items():
     runtime = path.parent / "references/ystack-runtime.md"
     if runtime.exists() or runtime.is_symlink():
         check(runtime.resolve() == (ROOT / "shared/runtime.md").resolve(), name + " runtime reference diverged")
+        outside = path.parent / "references/ystack-runtime-outside.md"
+        check(outside.resolve() == (ROOT / "shared/ystack-runtime-outside.md").resolve(), name + " needs references/ystack-runtime-outside.md linked to the shared copy")
 
 # Calls and reflexes are a design rule. POLICY.md names the calls; every other
 # skill is a reflex. A call triggers only on the user's request, and the README
@@ -96,7 +98,7 @@ for name, path in skills.items():
     check(found is not None and 0 < len(found.group(1)) <= 80, name + " needs agents/openai.yaml with a short_description of at most 80 characters")
 
 # Links in every Markdown file people or agents read, outside code fences.
-documents = sorted(ROOT.glob("*.md")) + [ROOT / "shared/runtime.md"]
+documents = sorted(ROOT.glob("*.md")) + [p for p in (ROOT / "shared/runtime.md", ROOT / "shared/ystack-runtime-outside.md") if p.exists()]
 documents += sorted((ROOT / "docs").rglob("*.md")) + sorted(p for p in (ROOT / "skills").rglob("*.md") if not p.is_symlink())
 for document in documents:
     body = re.sub(r"```.*?```", "", document.read_text(), flags=re.DOTALL)

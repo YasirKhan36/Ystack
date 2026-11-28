@@ -11,7 +11,7 @@ Reach a shared understanding of what to build and why, then hand off. Done when 
 
 Follow [Ystack runtime rules](references/ystack-runtime.md) for delegation, pull requests, and harness tools.
 
-A clear request does not need this skill: state any reversible assumptions and do the work. Settle minor implementation details yourself.
+Settle minor implementation details yourself.
 
 ## Discovery
 

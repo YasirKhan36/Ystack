@@ -16,7 +16,7 @@ Pick a public seam that exercises the behavior, using the existing seams and dom
 
 ## Test quality
 
-Read [good and bad tests](tests.md) for examples, [writing good tests](writing-good-tests.md) when adding tests or doubles, and [mocking](mocking.md) before replacing a dependency. Test through public interfaces with real components; mock only at system boundaries. Assert call counts or order only when they are part of the contract. Each test should survive a refactor and fail on a realistic mutation you can name.
+Follow [writing good tests](tests.md) for every test and double. Test through public interfaces with real components, and mock only at system boundaries.
 
 If code got written before its test, keep the code, write the test, and watch it fail by reverting or breaking the code once. Report failures that existed before your change as baseline.
 

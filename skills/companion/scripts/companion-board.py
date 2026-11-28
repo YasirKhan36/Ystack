@@ -109,7 +109,7 @@ def main():
     parser.add_argument("--setup", action="store_true", help="prepare the files in the main Git worktree and print their directory")
     parser.add_argument("--expect", help="exact board text to replace; it must appear once")
     parser.add_argument("--replace", help="replacement for --expect")
-    parser.add_argument("--timeline", help="timeline entry to append after the timestamp, such as '[roads] · <thread> · took the role'")
+    parser.add_argument("--timeline", help="timeline entry to append after the timestamp, such as '[api] · <thread> · took the role'")
     args = parser.parse_args()
     if (args.expect is None) != (args.replace is None):
         parser.error("--expect and --replace go together")

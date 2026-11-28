@@ -14,7 +14,7 @@
 - [ ] `python3 tools/test_install.py` and `python3 tools/test_workflow_scripts.py` pass
 - [ ] If a `description` changed: `python3 tools/eval_routing.py claude --single` passes and `tools/routing-cases.json` has a case for the new trigger
 - [ ] If workflow behavior changed: tried on a real task (result below)
-- [ ] Followed the checklist in `skills/write/references/writing-for-agents.md`
+- [ ] Followed the skill standard checklist in `CONTRIBUTING.md`
 
 ## Notes for the reviewer
 

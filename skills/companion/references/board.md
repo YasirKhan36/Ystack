@@ -14,20 +14,20 @@ Models: <model id, options> · <model id, options>
 - Outcomes the user wants from this project.
 
 ## Roles
-- [roads] · holder <thread id> (<harness>) or vacant · owns sim/**, game/scripts/road_* · shared: CHANGELOG.md
+- [api] · holder <thread id> (<harness>) or vacant · owns src/api/**, migrations/** · shared: CHANGELOG.md
 
 ## Contracts
-- C-1 Building format · owner [kit] · where it is specified · one-line summary
+- C-1 Order payload · owner [api] · where it is specified · one-line summary
 
 ## Standing permissions
 - 2026-11-16 18:55 · user in <thread id> · "each role merges its own PR when CI is green and another role approved its current head"
 
 ## Active
-- [roads] · <thread id> · branch roads/curves · since 18:05
+- [api] · <thread id> · branch api/order-refunds · since 18:05
 
 ## Messages
-- [m12 OPEN] 18:30 [roads] · <thread id> → [kit] · body
-    - 18:42 [kit] · <thread id> · reply
+- [m12 OPEN] 18:30 [api] · <thread id> → [web] · body
+    - 18:42 [web] · <thread id> · reply
 ```
 
 - **Goals** change only on the user's direction.
@@ -48,8 +48,8 @@ Write the board and timeline only through [`scripts/companion-board.py`](../scri
 Append-only, one line per entry. Never edit or remove earlier lines. A correction is a new entry that refers to the earlier one. The helper stamps each entry it appends; run it with no options for a timestamp elsewhere. Use the time part alone for board fields that show only hours and minutes.
 
 ```markdown
-- 2026-11-16 18:40 · [roads] · <thread id> · roads/curves @ <sha> · did … · next …
-- 2026-11-16 18:55 · user in <thread id> · direction: hold terrain work until roads land
+- 2026-11-16 18:40 · [api] · <thread id> · api/order-refunds @ <sha> · did … · next …
+- 2026-11-16 18:55 · user in <thread id> · direction: hold checkout work until refunds land
 ```
 
 Record progress, user directions, decisions with their reasons, role changes, handoffs, abandoned approaches, and anything deleted from the board that history should keep. To catch up, read from the end back to your role's last entry with `tail` or a search.

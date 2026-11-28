@@ -7,7 +7,7 @@ description: "Use when diagnosing a bug, test failure, unexpected behavior, regr
 
 Reproduce the original symptom and investigate its cause. For diagnosis-only requests, report the reproduction, evidence, and confirmed cause or remaining uncertainty, then remove temporary instrumentation. Continue to the fix only when the request includes one.
 
-Read the project's `CONTEXT.md` and ADRs for the area if they exist. Redact every secret in commands and output as `<REDACTED>`; build loops on environment variables so credentials stay out of what you show.
+Read the project's own docs and decision records for the area if it has them. Redact every secret in commands and output as `<REDACTED>`; build loops on environment variables so credentials stay out of what you show.
 
 ## 1. Build a feedback loop
 

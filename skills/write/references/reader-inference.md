@@ -16,14 +16,15 @@ Use this guidance to align what a passage implies with what its author means and
 - **An unasked contrast sets up the wrong question.** Check words like “just,” “even,” “only,” and “actually,” plus denials and corrective asides. State the supported action directly. Keep a distinction when it answers a real ambiguity or prevents a material overclaim.
 - **Neighboring claims imply an unsupported difference.** Compare roles, options, or findings given similar importance. Give them comparable detail when the evidence supports it. Preserve differences that matter, such as individual versus shared ownership or a measured result versus a projection.
 - **Adjacency implies a relationship.** Keep results attached to the work, timeframe, and population they describe. Avoid implying that an activity caused a metric, a skill was used at a specific employer, or a team achievement was solo work unless the facts support that reading.
+- **A part sits where the reader doesn't need it.** Check each section's placement against the order the reader's questions come in. Something said twice, a heading that doesn't match what's under it, or a dropdown hiding what most readers need all change the takeaway. Move or cut it.
 - **The draft depends on unseen context.** Treat a standalone form field, excerpt, message, or heading as the reader's whole view. Add only the context needed for the intended interpretation.
 
 Specific facts, opening placement, and endings carry meaning. Adapt those techniques from [Human](human.md) to the reader's task. A broad summary often needs scope first. An achievement bullet often needs the outcome first. End when the requested point is clear.
 
 ## Examples
 
-- **Experience summary:** “As a consultant, I launched a bilingual catalogue” can read as the whole role. If the work spans both delivery and automation, write “My consulting work spans website delivery and internal automation. I relaunched a bilingual catalogue that recorded a 19.5% product-to-contact click rate.”
-- **Résumé bullet:** “Enabled staff editing and tracked a 19.5% click rate” gives the routine task the lead. If the application calls for impact, write “Recorded a 19.5% product-to-contact click rate after relaunching the bilingual catalogue.” Keep “click rate” to preserve what was measured.
+- **Experience summary:** "As a contractor, I built the billing page" can read as the whole role. If the work spans both product and infrastructure, write "My contract work spans product features and deploy tooling. I rebuilt the billing page, which cut failed payments by 12%."
+- **Résumé bullet:** "Migrated the jobs to the new queue and cut queue time by 40%" gives the routine task the lead. If the role calls for impact, write "Cut queue time by 40% by moving the jobs to a new queue." Keep "queue time" to preserve what was measured.
 - **Project update:** “We tested the import and released the export” may invite questions about export testing. If both passed verification, say so. If only import was verified, retain the distinction and state what is known about release status when that matters.
 - **Unasked contrast:** Replace “I did more than build the interface” with “I built the interface and integrated the backend APIs” when both contributions are supported.
 

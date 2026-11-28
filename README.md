@@ -91,7 +91,7 @@ Each call owns one whole job and leaves the rest to the others, so they combine.
 
 ## Reflexes
 
-Ask for the outcome and the agent applies its reflexes, the way a senior engineer writes the failing test before the fix or proves a change before calling it done, without being told. You can name any of them, but you rarely have to remember one.
+Ask for the outcome and the agent applies its reflexes. They're the reminders you'd otherwise type into every session: reproduce it first, don't touch what I have open, show me it actually works. You can name any of them, but you rarely have to remember one.
 
 The harness shows the agent each skill's one-line description, and the agent loads the one your request matches. In the [routing check](docs/install.md#checks), Claude Sonnet picked the expected skill for 76 to 78 of 80 everyday requests.
 
@@ -166,7 +166,7 @@ They work together. A `companion` role asks another role for review, and when no
 
 ## Writing
 
-[`write`](skills/write/SKILL.md) covers three jobs. For "Make this release note sound like me," it works on the draft's structure and keeps your facts and voice. For "Will this update make the team think the rollout is finished?", it checks what a reader would infer from the wording. For "Write a skill for our deploy process," it helps turn the process into steps an agent can follow and outcomes it can verify. [How it works](docs/write.md)
+[`write`](skills/write/SKILL.md) has three modes. For "Make this release note sound like me," it drafts, working on the draft's structure and keeping your facts and voice. For "Will this update make the team think the rollout is finished?", it checks what a reader would infer from the wording. For "Write a skill for our deploy process," it writes for agents, turning the process into steps an agent can follow and outcomes it can verify. [How it works](docs/write.md)
 
 Ask for a draft with `/write make this release note sound like me`. To include a fresh reader, try `/write make this release note sound like me and check what readers would take away`. The [independent check](skills/write/references/cold-check.md) gives GPT Luna the context the audience gets. If the first pass calls for a substantial fix, a second fresh reader checks the revision. In Codex, use `$write` with the same wording.
 

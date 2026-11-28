@@ -5,19 +5,20 @@ description: Use when the user invokes /write, wants natural prose, asks what re
 
 # Write
 
-Follow [Ystack runtime rules](references/ystack-runtime.md) when running the independent cold check.
+Write so the reader gets what the text is for, whether that reader is a person or an agent. Know who reads it and what they need before you change a word. Follow [Ystack runtime rules](references/ystack-runtime.md) when running the independent cold check.
 
-Use the `write` skill from a plain-language request or invoke it by name. Use `/write` in Claude Code or `$write` in Codex, followed by the request. Read the guidance that matches the job:
+Never add facts, numbers, experience, or claims the text and the user didn't give you. When well-known background would make the piece stronger, list it after the draft under **Could add**, one line each, and leave the draft without it. The user adds what they want. If the text carries none, say in one sentence what it actually says, give a version with `[blanks]` for the missing facts, and ask for them. When editing the user's own text, change only what's broken and keep their phrasing.
 
-- [Human](references/human.md) for drafting or editing prose in the user's voice.
-- [Reader inference](references/reader-inference.md) for checking what an audience will assume about scope, emphasis, ownership, certainty, and omissions.
-- [Writing for agents](references/writing-for-agents.md) for skills, prompts, and agent instructions.
-- [Independent cold check](references/cold-check.md) when the request asks for a separate check of the wording.
+## Modes
 
-Combine the guides when the job calls for it. For prose that needs both voice and an inference check, shape the draft first, then read the final wording as the audience. Preserve the user's voice, facts, and intended scope.
+Pick the mode from the request.
 
-Run the independent checker when the user asks for a fresh reader, asks for Luna, or adds a review pass in ordinary words. For example, “rewrite this and check it” or “draft this and check what a reader would take away” asks for the checker. A check limited to spelling, facts, links, or formatting calls for that specific check. Routine drafting, editing, and inference audits use your own pass unless the user asks for a separate check. Honor requests such as “just draft it” or “skip the independent check.”
+- **Draft** (default): write or edit prose with the [human guide](references/human.md). Scale the edit to the problem: change only sentences that have one, and rebuild the whole piece only when the user asks to start over. Then read the final wording yourself with the [reader inference guide](references/reader-inference.md) and fix what a reader would get wrong. Always do this check when drafting.
+- **Check**: the user asks only what readers will take away from existing text, or for an audit. Use the [reader inference guide](references/reader-inference.md) on its own and leave the text untouched.
+- **Agents**: skills, prompts, and agent instructions, with the [writing-for-agents guide](references/writing-for-agents.md).
 
-For a draft or rewrite, send the finished wording to the checker. If the user asks only for a check, start with the supplied wording.
+The [cold check](references/cold-check.md) hands the reader-inference check to an independent agent, which reads the text without knowing what the author meant. It costs a second model run, so use it only when the user asks for a fresh reader or names the Cold reader in `POLICY.md`.
 
-**Reply:** the draft, edit, or audit in the requested format, with the independent check's status when it applies.
+Honor "just draft it" or "skip the check". A check limited to spelling, facts, links, or formatting calls for that specific check instead. For a draft sent to the cold check, send the finished wording. For a check alone, start with the supplied wording.
+
+**Reply:** the draft, edit, or check in the requested format, the list of changed sentences and reasons for a rewrite, and the **Could add** list when there is one. Mention the cold check only when one ran.

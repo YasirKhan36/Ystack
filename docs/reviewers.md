@@ -10,7 +10,7 @@ The easiest way is to ask your agent, for example "add Gemini as a third reviewe
 |---|---|
 | Which models review, how many, and at what effort | The rows of the Reviewers table in [POLICY.md](../POLICY.md#reviewers) |
 | Which review gates a delivered PR | The **Delivery review** line in [POLICY.md](../POLICY.md#reviewers). It defaults to `council` in loop mode with GPT Sol. Write `council` for a panel of every row. |
-| How a default model family is started outside T3 Code | The `Outside T3 Code` routes in [shared/runtime.md](../shared/runtime.md) |
+| How a default model family is started outside T3 Code | [shared/ystack-runtime-outside.md](../shared/ystack-runtime-outside.md) |
 | The brief and number of rounds | [skills/council/SKILL.md](../skills/council/SKILL.md). The findings and verdict format is in [shared/runtime.md](../shared/runtime.md#review-findings-and-verdicts). |
 | Which model reads a draft cold | The **Cold reader** line in [POLICY.md](../POLICY.md#reviewers), used by the [cold check in `write`](../skills/write/references/cold-check.md). |
 

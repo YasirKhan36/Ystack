@@ -10,4 +10,4 @@ The feedback loop is also what lets the agent work on its own. A command that go
 
 [`receipts`](../skills/receipts/SKILL.md) applies the same rule to every other claim. Before the agent says something is fixed, passing, or ready, it runs the command that proves it and shows you what it saw, failures and skipped tests included.
 
-**With thanks.** The guides on condition-based waiting, defense in depth, and root-cause tracing, with the waiting example, come unchanged from the `systematic-debugging` skill in [Jesse Vincent](https://github.com/obra)'s [Superpowers](https://github.com/obra/superpowers). The human-step loop template comes from [Matt Pocock](https://github.com/mattpocock)'s `diagnosing-bugs`, with an exit status added.
+**With thanks.** The guides on condition-based waiting, layered validation, and root-cause tracing are condensed from the `systematic-debugging` skill in [Jesse Vincent](https://github.com/obra)'s [Superpowers](https://github.com/obra/superpowers), and the waiting example comes from it unchanged. The human-step loop template comes from [Matt Pocock](https://github.com/mattpocock)'s `diagnosing-bugs`, with an exit status added.

@@ -49,7 +49,7 @@ Set up Ystack (https://github.com/YasirKhan36/Ystack) for me. Ask before anythin
 
 Skills load at the start of a session, so open a new one when it's done.
 
-**Jump to:** [the loop](#the-loop) · [calls and reflexes](#calls-and-reflexes) · [your rules](#your-rules) · [how it works](#how-it-works) · [council and companion](#council-and-companion) · [writing skills](#two-writing-skills) · [combinations](#combinations-i-reach-for) · [what isn't here](#what-isnt-here) · [make it yours](#make-it-yours) · [credit](#credit)
+**Jump to:** [the loop](#the-loop) · [calls and reflexes](#calls-and-reflexes) · [your rules](#your-rules) · [how it works](#how-it-works) · [council and companion](#council-and-companion) · [writing skills](#two-writing-skills) · [what isn't here](#what-isnt-here) · [make it yours](#make-it-yours) · [credit](#credit)
 
 ## The loop
 
@@ -211,17 +211,6 @@ The skill reads the passage as its actual audience would: who they are, what the
 </details>
 
 Use `human` to shape a draft and `cold-read` on the final wording. Either one works alone.
-
-## Combinations I reach for
-
-These are the sequences I use most:
-
-- **`hash-out` → `game-plan` → `companion`.** Get grilled on a design until the decisions are settled, turn it into a plan with a check for each step, then split the plan into roles across threads. The plan is what keeps two models building the same thing.
-- **`repro`, then `build` test-first.** Make the bug fail on command, keep that failure as a test, then fix it. The proof of the fix is the reproduction you started with.
-- **`full-stop` with a `council` loop.** Get the branch to a reviewed, green PR, with one reviewer going over the diff in rounds until it approves the final version. I do the merge myself.
-- **`council` before anything hard to reverse.** Migrations, auth, deletes. I'd rather have two reviewers disagree in a comment than find out in production.
-- **`takeover` on an abandoned PR.** Rebase it onto today's `main`, check whether it still makes sense, and finish it with the original author's name still on it.
-- **`human` → `cold-read`.** Every README, PR description, status update, and résumé line I care about goes through both.
 
 ## What isn't here
 

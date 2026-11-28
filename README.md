@@ -2,7 +2,7 @@
 
 Anyone who spends real time with agentic coding tools runs into problems. Most of us hit the same ones sooner or later, whatever model or harness we use.
 
-I spent months working through mine. I tried different frameworks and skill collections, used them on real projects, and kept what held up. Ystack is the stack I ended up with, and it's what I use every day.
+I spent months working through mine. I tried different frameworks and skill collections, used them on real projects, and kept what held up. Ystack is the stack I ended up with, and it's what I use every day. It stands on other people's work, and most of the best ideas in it are theirs. [Credit](#credit) says whose.
 
 I'm not publishing it to solve every issue you run into. Everyone's work is a little different. This is my solution to the problems I ran into, and I hope some of it is useful to you.
 
@@ -284,8 +284,6 @@ CI runs the first two checks on Linux and macOS for every PR and push to `main`.
 **Where do skill changes go?** Usually into your fork. Fixes that help everyone are welcome upstream (see [Contributing](#contributing)).
 
 ## Credit
-
-Ystack stands on other people's work, and most of the best ideas in it are theirs.
 
 Ystack began from Superpowers, Matt Pocock's skills, and TStack, which overlap a lot. With two of them installed, I had two brainstorming skills, two versions of TDD, and two code reviews giving the agent conflicting instructions. Of the 50 Superpowers and Matt Pocock skills, Ystack keeps 8, folds 15 into a stronger sibling, and drops 27. TStack's 9 became 5. Those were judgment calls, and you may disagree with some of them. That's why each one is written down in [the curation record](docs/curation.md), with each collection pinned to the commit it was compared against, so you can compare any skill with its original.
 

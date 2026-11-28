@@ -25,6 +25,9 @@ python3 tools/install.py --profile lean --apply   # link the skills
 
 If you'd rather not edit anything by hand, fork the repo, then paste this into a coding agent (Claude Code, Codex, T3 Code, or any harness Ystack supports). It looks at your setup, asks you a few questions, and does the rest:
 
+<details>
+<summary>Show the setup prompt</summary>
+
 ```
 Set up Ystack (https://github.com/YasirKhan36/Ystack) for me. Ask before anything you can't undo.
 
@@ -41,6 +44,8 @@ Set up Ystack (https://github.com/YasirKhan36/Ystack) for me. Ask before anythin
 7. If this is my fork, commit the POLICY.md change and push it to my fork.
 8. Finish with a short summary: what's installed, who reviews, my rules, and three prompts I should try first in a new session.
 ```
+
+</details>
 
 Skills load at the start of a session, so open a new one when it's done.
 
@@ -143,12 +148,17 @@ Nothing runs in the background. Agents just read files:
 - **`skills/<name>/SKILL.md`** loads only when a request matches the skill. Until then, the harness sees just its name and one-line description.
 - **`shared/runtime.md`** loads when a skill starts another agent, handles a PR, or needs a harness tool. It's written once and linked from each skill that needs it.
 
+<details>
+<summary>Where each harness finds the skills</summary>
+
 | Harness | Skills folder | How a second agent starts |
 |---|---|---|
 | T3 Code | its provider's folder | `delegate_task`, on either provider |
 | Claude Code | `~/.claude/skills` | Agent tool, or `codex exec` |
 | Codex | `~/.agents/skills` | subagents, or `claude -p` |
 | Cursor, Gemini CLI, OpenCode, Copilot CLI, Pi | `~/.agents/skills` | subagents, or either CLI |
+
+</details>
 
 T3 Code is the primary harness because it runs Claude and Codex threads side by side. The rest of the repo is support: `tools/` has the installer, validator, tests, and routing eval, `docs/` explains the bigger skills and where everything came from, and `profiles.json` lists the lean set. [Architecture](docs/architecture.md) has the details.
 
@@ -174,7 +184,14 @@ They work together. A `companion` role asks another role for review, and when no
 
 Most of what a coding agent produces is code, but plenty of what ships is prose: PR descriptions, READMEs, release notes, the email explaining why the deadline moved. These two skills are the only ones here that aren't about code. If I had to cut Ystack down to a few skills, these two would stay.
 
-**[`human`](skills/human/SKILL.md) fixes the shape of the writing, not just the surface.** Most "humanizers" swap out em dashes and the word "delve." The [StoryScope study](https://arxiv.org/abs/2604.03136) (University of Maryland and Google DeepMind) found that isn't where machine writing gives itself away. A classifier that ignored word choice entirely and looked only at structure (how a piece states its point, names feelings, refers to the world, and ends) told human writing from model writing with a 93% F1 score, and scrubbing the obvious tells barely moved it. So `human` works on structure. It stops the piece from spelling out its own moral, names the actual book, person, or number instead of a vague reference, and ends on something concrete. It can write a draft from scratch, rewrite one, or just list what gives the draft away.
+**[`human`](skills/human/SKILL.md) fixes the shape of the writing, not just the surface.** Most "humanizers" swap out em dashes and the word "delve," but that isn't where machine writing gives itself away. A study comparing human and model writing found the giveaway is in the structure, so `human` works on structure. It stops the piece from spelling out its own moral, names the actual book, person, or number instead of a vague reference, and ends on something concrete. It can write a draft from scratch, rewrite one, or just list what gives the draft away.
+
+<details>
+<summary>What the study found</summary>
+
+The [StoryScope study](https://arxiv.org/abs/2604.03136), from the University of Maryland and Google DeepMind, compared human and model writing on the same prompts. A classifier that ignored word choice entirely and looked only at structure (how a piece states its point, names feelings, refers to the world, and ends) told human writing from model writing with a 93% F1 score, and scrubbing the obvious tells barely moved it.
+
+</details>
 
 **[`cold-read`](skills/cold-read/SKILL.md) checks what a reader will take away, which is often not what you wrote.** Readers don't just take in the literal words. They infer from what you chose to mention, what you put first, what you qualified, and what you left out. A sentence can be true in every word and still mislead. Models are bad at this, and I think it's the most common way good work gets misread. They check each sentence for accuracy, but they write from inside the author's context, so they can't see what the text implies to someone who wasn't there.
 
@@ -186,7 +203,12 @@ It shows up everywhere text gets handed to someone:
 - **A résumé line** like "Helped migrate the billing service" is accurate, and it tells a recruiter you were a helper.
 - **A summary that leads with one example** reads as the whole scope of the work.
 
+<details>
+<summary>How <code>cold-read</code> checks a draft</summary>
+
 The skill reads the passage as its actual audience would: who they are, what they already know, and what question they came with. It writes down the takeaway they'd form, finds the wording or placement that causes a wrong one, and makes the smallest fix that keeps your voice and facts. Because the author can't read their own text cold, it then gives the finished text to a separate agent that sees only what the real reader sees, with none of your intent or notes. Where that agent's reading differs from what you meant, the text gets another fix. The approach comes from linguistics, specifically Grice's work on implicature and Roberts's on the question a reader brings to a text.
+
+</details>
 
 Use `human` to shape a draft and `cold-read` on the final wording. Either one works alone.
 
@@ -225,7 +247,10 @@ Ystack is my setup. Fork it and make it yours. Every skill is a Markdown file, s
 - **Set your rules** for attribution, branch names, and commits in the Your rules section of [`POLICY.md`](POLICY.md#your-rules). Override them for one repo in its `AGENTS.md` or `CLAUDE.md`.
 - **Take in upstream changes** by merging `main` into your fork and applying your profile again.
 
-## Installing in detail
+## Installing and checks
+
+<details>
+<summary>Installer options</summary>
 
 ```sh
 python3 tools/install.py [--profile lean|full] [--apply] [--disable-overlapping-plugins]
@@ -245,7 +270,10 @@ python3 tools/install.py --rollback <record>
 
   Workflows that link to other skills, such as `full-stop`, need the whole checkout.
 
-## Checks
+</details>
+
+<details>
+<summary>Checks and CI</summary>
 
 | Command | What it proves |
 |---|---|
@@ -255,15 +283,37 @@ python3 tools/install.py --rollback <record>
 
 CI runs the first two checks on Linux and macOS for every PR and push to `main`. It makes no model calls.
 
+</details>
+
 ## Questions
 
-**I only pay for one model. Is Ystack still useful?** Yes. The reflexes and most calls work with any model. Set `council` to a single reviewer row and it still gets you a reviewer with fresh context and no stake in the diff. The default delivery review loops with GPT Sol, so change the **Delivery review** line to a model you have.
+<details>
+<summary>I only pay for one model. Is Ystack still useful?</summary>
 
-**Why skills and not hooks?** Hooks are tied to one harness, while every harness can read the same text, so a workflow written as a skill behaves the same in Claude Code and in Codex. The tradeoff is enforcement. A hook can block an action, while a skill can only ask for something.
+Yes. The reflexes and most calls work with any model. Set `council` to a single reviewer row and it still gets you a reviewer with fresh context and no stake in the diff. The default delivery review loops with GPT Sol, so change the **Delivery review** line to a model you have.
 
-**Does Ystack send anything off my machine?** No. The installer only creates links and edits local config files. `companion` keeps its board in an untracked `.ystack/` folder that git ignores, and never commits it. Your code still goes to whichever model providers your harness uses, under your own accounts, as it would without Ystack.
+</details>
 
-**Where do skill changes go?** Usually into your fork. Fixes that help everyone are welcome upstream (see [Contributing](#contributing)).
+<details>
+<summary>Why skills and not hooks?</summary>
+
+Hooks are tied to one harness, while every harness can read the same text, so a workflow written as a skill behaves the same in Claude Code and in Codex. The tradeoff is enforcement. A hook can block an action, while a skill can only ask for something.
+
+</details>
+
+<details>
+<summary>Does Ystack send anything off my machine?</summary>
+
+No. The installer only creates links and edits local config files. `companion` keeps its board in an untracked `.ystack/` folder that git ignores, and never commits it. Your code still goes to whichever model providers your harness uses, under your own accounts, as it would without Ystack.
+
+</details>
+
+<details>
+<summary>Where do skill changes go?</summary>
+
+Usually into your fork. Fixes that help everyone are welcome upstream (see [Contributing](#contributing)).
+
+</details>
 
 ## Credit
 

@@ -62,9 +62,13 @@ Everything else is either yours to decide, in [your rules](#your-rules), or some
 
 ## Calls and reflexes
 
-The skills come in two kinds. **Calls** are the 10 you ask for by name. **Reflexes** are the 6 the agent loads on its own when your request matches them.
+Some things you ask a good colleague for on purpose: a second opinion, a hand getting a release out, someone to grill your design before you build it. Other things they just do without being told, like writing the failing test before the fix or checking that it actually works before saying it does. Ystack splits its skills along that same line.
+
+**Calls** are the 10 you ask for by name, when you want a particular way of working. **Reflexes** are the 6 the agent reaches for on its own, because the work in front of it calls for them.
 
 ### Calls
+
+Name one, and the agent runs that workflow from start to finish. These are the ones worth remembering:
 
 ```
 council: what would you block this change on?
@@ -94,7 +98,7 @@ humanize this cover letter.
 
 ### Reflexes
 
-The other 6 skills are reflexes. The agent is meant to pick them up on its own when the work calls for them. "Meant to" is doing some work in that sentence. A skill is an instruction, not a guarantee, and a model deep into a long session will sometimes skip one. When it matters, name the skill.
+Reflexes are the habits of a careful engineer: reproduce the bug before touching it, keep your open work out of the way, show the evidence before saying it's done. The agent is meant to pick them up on its own. "Meant to" is doing some work in that sentence. A skill is an instruction, not a guarantee, and a model deep into a long session will sometimes skip one. When it matters, name the skill.
 
 You usually won't need to, though. Every harness shows the agent each skill's one-line description at the start of a session, and the agent loads a skill when your request matches it. The descriptions are written around situations, not commands, so plain requests are enough:
 

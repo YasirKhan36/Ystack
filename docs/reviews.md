@@ -1,18 +1,29 @@
-# Reviews from outside the author's context
+# Council
 
 How `council` gets work reviewed by models that didn't write it, and why that isn't the same as asking a subagent.
 
-[`council`](../skills/council/SKILL.md) first freezes what's being reviewed: a commit SHA, or the exact list of changed files. Then it starts one reviewer per row of your roster, all with the same self-contained brief. The brief gives the goal, what's out of scope, and which checks ran, and it says the reviewer may only read. Each reviewer replies in a fixed format: a verdict, and numbered findings with a file location, each marked blocker, should, or nit. The author's thread then checks every finding against the files itself, and keeps a ledger of what it fixed, disputed, or declined, with reasons. If the fixes changed anything that matters, each reviewer gets a fresh review of the new revision. A finding still disputed after two replies goes to you, with both sides in a few lines.
+An agent that reviews its own work in the same session is mostly rereading its own reasoning. It already decided what the code was supposed to do, so it checks whether the code does that, not whether that was right. [`council`](../skills/council/SKILL.md) hands the work to reviewers who didn't write it, by default on a different model family, and then makes the author answer every finding.
 
-In loop mode it's the same idea with one reviewer, run in rounds. The first round reviews everything, and later rounds look only at changed code and open findings. It stops after three rounds, five for security, data, or concurrency problems, or as soon as the final diff is approved.
+It runs in two modes:
 
-**Why not just a subagent?** Subagents are good, and Ystack uses them for bulk and parallel work. I just don't rely on them for a second opinion, or as memory for a project that runs longer than one session.
+- **Panel.** Every reviewer on your roster gets the same work at the same time, and none of them sees the others' reviews. I use it before anything hard to reverse, such as a migration, auth, or a delete, where two independent reads are worth the wait.
+- **Loop.** One reviewer works in rounds: it reviews, the author fixes, and it rechecks until it approves the final diff. This is the default delivery review for `full-stop` and `full-send`, so a PR never reaches you with only its author's approval.
 
-| | A typical subagent | Ystack |
-|---|---|---|
-| **Who reviews** | Usually the same model as the author, so it's likely to share the author's blind spots. | The reviewers on your roster, by default from another model family. |
-| **What it's told** | The parent writes the brief, so the reviewer starts from the author's framing of the problem. | `council` gives every reviewer the same fixed brief and revision. It names the goal and the checks that ran, but not the answer, and reviewers don't see each other's work. |
-| **How long it lasts** | It ends with its task and reports back once. | `companion` keeps roles, contracts, decisions, and messages across threads and days. |
-| **What counts as done** | Whatever it reports, unless the parent checks. | Helpers return evidence, and the thread that asked checks it against the code before acting on it. |
+What makes it more than "ask another model":
 
-You can get much of this from subagents if you write careful briefs and check their work yourself. Ystack writes those habits down so you don't have to rebuild them every session. For a quick, low-stakes review, a same-model subagent is often fine.
+- **The work is frozen.** Reviewers get an exact commit or file list, so every reviewer sees the same thing and nothing changes under them.
+- **The brief is the same for everyone, and it isn't the author's opinion.** It gives the goal, what's out of scope, and the checks that ran. It doesn't say what the author thinks is fine. For a UI change, it includes before-and-after screenshots, so reviewers judge what users will see.
+- **Findings come in one format.** Each one is graded blocker, should, or nit, with the claim, the evidence, and the fix. The verdict is approve or changes. `red-pen` and `companion` use the same format, so a finding means the same thing wherever it came from.
+- **The author can't wave findings away.** It checks every finding against the code itself, and keeps a ledger of what it fixed, disputed, or declined, with a reason for each. If the fixes change behavior, the reviewers look again.
+- **Disagreements come to you.** A finding still disputed after two replies goes to you, with each side in a couple of lines. A reviewer that can't run is reported as missing, never quietly swapped for another model.
+
+<details>
+<summary><b>Why not just ask the same model to double-check?</b></summary>
+
+A second pass by the same model, or a subagent the author briefed, starts from the author's framing. It's told what the change is for and, usually, what the author already believes about it. So it tends to look in the same places and accept the same assumptions. A different model family makes different mistakes, and a brief that leaves out the author's opinion lets the reviewer form its own. In my experience that catches more of what matters, though I haven't measured it.
+
+A same-model check is still fine for small, low-stakes changes. `red-pen` does that, and it hands anything large or risky to `council`.
+
+</details>
+
+Reviews cost time and tokens, and a loop can run for several rounds. For a one-line change, skip it.

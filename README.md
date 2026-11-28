@@ -154,7 +154,7 @@ T3 Code is the primary harness because it runs Claude and Codex threads side by 
 
 ## Council and companion
 
-These are the two calls where more than one agent works on the same thing, and they solve different problems. `council` gets you a second opinion on a piece of work. `companion` keeps a whole project moving across many threads.
+Most of Ystack makes one agent more careful. These two calls do something a single agent can't: they put the work in front of a context that didn't produce it. Everything else in the loop trusts the agent to check itself. These exist for when that isn't enough, because the stakes are high or the work outlives one conversation.
 
 | | `council` | `companion` |
 |---|---|---|
@@ -164,64 +164,11 @@ These are the two calls where more than one agent works on the same thing, and t
 | **What it leaves behind** | Findings, a verdict, and a ledger of what was fixed | A board of goals and decisions, and a timeline of how they changed |
 | **Reach for it when** | You want a check before something ships or can't be undone | The work is too big or too long for one context window |
 
+**`council`** hands the work to reviewers who didn't write it, by default on another model family. They all get the same frozen revision and a brief without the author's opinion, and the author has to answer every finding in a ledger. It runs as a panel, with every reviewer at once, or as a loop, with one reviewer until it approves the final diff. [How council works, and why not just ask the same model](docs/reviews.md).
+
+**`companion`** turns every thread you start in a project into a member of one group. Each thread holds a role and works from a shared board of goals, contracts, and messages, so no single context has to hold the whole project. I plan with one thread, then have it start as many others as the work needs, and they prompt each other until it's done. [How companion works, how I use it, and why not five subagents](docs/companion.md).
+
 They work together. A `companion` role asks another role for review, and when no thread on another model is running, it starts one through `council`.
-
-### Council: a second opinion that isn't the author
-
-An agent that reviews its own work in the same session is mostly rereading its own reasoning. It already decided what the code was supposed to do, so it checks whether the code does that, not whether that was right. [`council`](skills/council/SKILL.md) hands the work to reviewers who didn't write it, by default on a different model family, and then makes the author answer every finding.
-
-It runs in two modes:
-
-- **Panel.** Every reviewer on your roster gets the same work at the same time, and none of them sees the others' reviews. I use it before anything hard to reverse, such as a migration, auth, or a delete, where two independent reads are worth the wait.
-- **Loop.** One reviewer works in rounds: it reviews, the author fixes, and it rechecks until it approves the final diff. This is the default delivery review for `full-stop` and `full-send`, so a PR never reaches you with only its author's approval.
-
-What makes it more than "ask another model":
-
-- **The work is frozen.** Reviewers get an exact commit or file list, so every reviewer sees the same thing and nothing changes under them.
-- **The brief is the same for everyone, and it isn't the author's opinion.** It gives the goal, what's out of scope, and the checks that ran. It doesn't say what the author thinks is fine. For a UI change, it includes before-and-after screenshots, so reviewers judge what users will see.
-- **Findings come in one format.** Each one is graded blocker, should, or nit, with the claim, the evidence, and the fix. The verdict is approve or changes. `red-pen` and `companion` use the same format, so a finding means the same thing wherever it came from.
-- **The author can't wave findings away.** It checks every finding against the code itself, and keeps a ledger of what it fixed, disputed, or declined, with a reason for each. If the fixes change behavior, the reviewers look again.
-- **Disagreements come to you.** A finding still disputed after two replies goes to you, with each side in a couple of lines. A reviewer that can't run is reported as missing, never quietly swapped for another model.
-
-<details>
-<summary><b>Why not just ask the same model to double-check?</b></summary>
-
-A second pass by the same model, or a subagent the author briefed, starts from the author's framing. It's told what the change is for and, usually, what the author already believes about it. So it tends to look in the same places and accept the same assumptions. A different model family makes different mistakes, and a brief that leaves out the author's opinion lets the reviewer form its own. In my experience that catches more of what matters, though I haven't measured it.
-
-A same-model check is still fine for small, low-stakes changes. `red-pen` does that, and it hands anything large or risky to `council`.
-
-</details>
-
-Reviews cost time and tokens, and a loop can run for several rounds. For a one-line change, skip it.
-
-### Companion: a team that keeps itself going
-
-The name `companion` only tells half the story. It sounds like one partner, but it scales to however many threads the work needs. Every thread you start in the project joins one group, holds a role, and works from a shared board of goals, contracts, and messages. [How the board works](docs/companion.md).
-
-Here's how I like to use it. It starts with one thread. I work the idea through with a single agent, using whatever skills fit, usually `hash-out` and then `game-plan`. Once I'm happy with the plan, I tell that thread to turn on `companion` and start the other threads. I decide how many, which models, and what role each one gets. From there the threads keep prompting each other until the work is done. In T3 Code, one thread can message another directly. A Codex thread finishes a piece, posts it to the board, and prompts the thread whose role picks it up next. A Claude thread finds a bug in another role's code and sends back the failing case, and that role fixes it. Before any PR, the author asks a thread on the other model to review it. Every thread reads the same goals, roles, and contracts from the board, so none of them drifts off on its own version of the task. Parts of Ystack were built this way.
-
-<details>
-<summary><b>Why not just spawn five subagents?</b></summary>
-
-Because subagents waste what the newest models are good at. A current model can hold a large design in its head, notice when a task is solving the wrong problem, and make sound calls without supervision. A subagent gets to use very little of that. It gets a narrow prompt written for one step, no view of where the project is going, and no room to act on anything outside its brief. The smarter the model, the more that narrow prompt wastes, and the more it misses that it could have caught.
-
-A companion thread gets what a capable model needs to do its best work:
-
-- **The larger picture.** It starts from the board: your goals, the contracts between parts of the project, and the decisions already made. It knows why the work matters and what it has to fit with, so it can see when something is off even if nobody asked it to look there.
-- **Ownership of a whole area.** It holds a role, not a step. It decides how to get its part done, follows problems across files, and pushes back through the board when another role's choice doesn't work for its own.
-- **Room to think.** It spends its whole context window on its role. Nothing gets squeezed into one report and handed back, and nothing depends on a parent whose own context is filling up with everyone else's results.
-- **An equal voice.** A subagent can only answer the question it was asked. A companion thread can recommend a different approach, object to another role's plan, or propose a change to a contract, and the other threads have to respond on the board. The threads align with each other as peers, so the best idea wins whichever model had it. Findings go on the board too, where you can see them and the author has to close each one with a reason.
-- **Decisions you can trace.** When a subagent makes a call, the reasoning lives in a session that ends with its task, and all that's left is the parent's summary. On a companion project, every decision lands in the timeline with who made it, when, and why, along with the approaches that were tried and dropped. Weeks later you can still find out why the code is the way it is, and so can the next thread.
-- **Time.** It's still there after the next push to check again, and it can hold a role for a week. When it compacts or ends, the board and the timeline let the next thread in that role carry on.
-- **Peers.** Threads message each other directly, and each role's code gets used by roles running on another model. Mismatched assumptions surface early, and they go straight to the role that owns the code, with a failing case.
-
-That's why the setup gets better as the models do. A smarter model has more to contribute, and here it has a voice to contribute with and a record that keeps what it decided. A better model then means better work, not just a better answer to a small question. I'm still the lead: once the threads are prompting each other, I mostly step in for direction, permissions, and anything irreversible, and the board leaves a record I can audit.
-
-Subagents are still the better tool inside a thread, for a batch of independent tasks that report back once. `build` uses them that way.
-
-</details>
-
-This uses a lot of tokens, more with every thread you add. The threads also sometimes agree with each other too quickly. I still read the board, and I still review what lands.
 
 ## Two writing skills
 

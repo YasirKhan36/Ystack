@@ -1,3 +1,5 @@
+![Ystack: skills for coding agents. Decide, build, prove, review, ship, carry on.](.github/social-preview.png)
+
 # Ystack
 
 **A set of skills for coding agents, and the setup I've settled into.**

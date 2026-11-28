@@ -20,7 +20,17 @@ def setup():
     board = main / ".ystack"
     if board.is_symlink():
         raise OSError(f"{board} is a symlink")
-    board.mkdir(mode=0o700, exist_ok=True)
+    tracked = subprocess.check_output(["git", "-C", main, "ls-files", "-z", "--", ".ystack"])
+    if tracked:
+        paths = ", ".join(repr(os.fsdecode(path)) for path in tracked.rstrip(b"\0").split(b"\0"))
+        raise OSError(f"Companion setup requires private files outside the Git index. Tracked or staged: {paths}")
+    if board.exists() and not board.is_dir():
+        raise OSError(f"{board} is not a directory")
+    names = ("companion.md", "timeline-companion.md")
+    for name in names:
+        path = board / name
+        if path.is_symlink() or (path.exists() and not path.is_file()):
+            raise OSError(f"{path} must be a regular file")
     exclude.parent.mkdir(parents=True, exist_ok=True)
     with exclude.open("a+b") as file:
         fcntl.flock(file, fcntl.LOCK_EX)
@@ -30,9 +40,21 @@ def setup():
             if current and not current.endswith(b"\n"):
                 file.write(b"\n")
             file.write(b".ystack/\n")
+            file.flush()
+        for name in names:
+            ignored = subprocess.run(
+                ["git", "-C", main, "check-ignore", "-q", "--", ".ystack/" + name],
+                check=False,
+            )
+            if ignored.returncode:
+                if file.tell() != len(current):
+                    file.truncate(len(current))
+                raise OSError(f"Git does not ignore .ystack/{name}; check your ignore rules")
 
-    for name in ("companion.md", "timeline-companion.md"):
-        fd = os.open(board / name, os.O_CREAT | os.O_APPEND | os.O_WRONLY | os.O_NOFOLLOW, 0o600)
+    board.mkdir(mode=0o700, exist_ok=True)
+    os.chmod(board, 0o700)
+    for name in names:
+        fd = os.open(board / name, os.O_CREAT | os.O_APPEND | os.O_WRONLY | os.O_NOFOLLOW | os.O_NONBLOCK, 0o600)
         try:
             os.fchmod(fd, 0o600)
         finally:

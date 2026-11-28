@@ -11,7 +11,7 @@ It runs in two modes:
 
 What makes it more than "ask another model":
 
-- **The work is frozen.** Reviewers get an exact commit or file list, so every reviewer sees the same thing and nothing changes under them.
+- **The work is frozen.** Reviewers get the same captured source tree and patch. The snapshot helper overlays explicitly selected uncommitted paths, including relevant untracked files, on HEAD. It checks the snapshot revision again before approval.
 - **The brief is the same for everyone, and it isn't the author's opinion.** It gives the goal, what's out of scope, and the checks that ran. It doesn't say what the author thinks is fine. For a UI change, it includes before-and-after screenshots, so reviewers judge what users will see.
 - **Findings come in one format.** Each one is graded blocker, should, or nit, with the claim, the evidence, and the fix. The verdict is approve or changes. `red-pen` and `companion` use the same format, so a finding means the same thing wherever it came from.
 - **The author can't wave findings away.** It checks every finding against the code itself, and keeps a ledger of what it fixed, disputed, or declined, with a reason for each. If the fixes change behavior, the reviewers look again.
@@ -27,3 +27,16 @@ A same-model check is still fine for small, low-stakes changes. `red-pen` does t
 </details>
 
 Reviews cost time and tokens, and a loop can run for several rounds. For a one-line change, skip it.
+
+
+## A review ledger from Ystack
+
+An independent GPT-6.2 Sol pass in T3 Code reviewed the 15-skill draft from a frozen copy based on commit `91af8b6`. The initial pass returned findings against that draft. The table records the author-side follow-up. The fixes are covered by local tests and have yet to receive a fresh review verdict.
+
+| Finding | What the reviewer observed | Disposition and evidence |
+|---|---|---|
+| F1 · Personal skill collision | An install replaced a matching personal skill directory. Rollback restored it. | Fixed. The regression test verifies that a default install preserves the directory and an unrelated symlink. It also verifies explicit replacement and rollback. |
+| F2 · Codex plugin configuration | A TOML table header with a trailing comment was accepted before install. Migration appended a duplicate table. | Fixed. The regression tests preserve the comment, parse the result, and inject a config write failure to verify rollback. |
+| F3 · Companion board in Git's index | Setup returned success when an existing board file was staged. | Fixed. The regression test verifies setup refuses, preserves the index byte for byte, and leaves the board file alone. |
+
+Run `python3 tools/test_install.py` to check those dispositions.

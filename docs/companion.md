@@ -41,3 +41,10 @@ Subagents are still the better tool inside a thread, for a batch of independent 
 </details>
 
 This uses a lot of tokens, more with every thread you add. The threads also sometimes agree with each other too quickly. I still read the board, and I still review what lands.
+
+
+## Try a handoff across sessions
+
+Use a throwaway Git project to see what a replacement thread can recover. Give the first thread a role, have it record one decision with its reason and one unfinished task on the board, then close the session. Open a new thread in the same project and ask it to pick up the role. A successful handoff names the decision, preserves its reason, and continues the unfinished task without asking you to reconstruct the first conversation.
+
+The setup tests exercise the shared board from both the main checkout and a linked worktree. They verify that a second setup preserves the entries, keeps the board private, and refuses files already in Git's index. The exercise above checks the separate question of whether your model and harness actually use those entries.

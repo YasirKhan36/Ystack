@@ -20,7 +20,11 @@ A council request grants permission to review. Edit files, push, or update a PR 
 
 Isolate the change with `git status --short` and keep unrelated work out of scope. Fetch, then take the base from the PR (`gh pr view <n> --json baseRefName,headRefOid`, then `git merge-base HEAD origin/<base>`) or from the default branch. For a design that has no code yet, review the document.
 
-If the user asked for fixes, fix what you already know about and run the covering checks first. For a UI change, capture before-and-after screenshots of the changed screens and give them to every reviewer with the brief, so they can judge what users will see, not only the code. Record the revision: a commit SHA, or the staged, unstaged, and untracked files in scope. Do not edit those files while a review runs.
+If the user asked for fixes, fix what you already know about and run the covering checks first. For a UI change, give every reviewer the same before-and-after evidence.
+
+Run [the snapshot helper](scripts/review-snapshot.py) from the source repository with `--base <sha>`. It captures HEAD by default. For uncommitted work, append `-- <path> ...` and name all in-scope staged, unstaged, and relevant untracked paths. The snapshot overlays the working versions of those paths on HEAD without changing your index. For staged-only review, use a commit representing the staged input or clearly report that this helper captures the working version.
+
+Record the returned revision, source directory, diff, and exact scope. Check that the patch covers the requested work. Every reviewer gets that same snapshot or an exact copy, with no edits to it. For a design outside Git, copy the exact document once and record its SHA-256.
 
 ## 2. Start the reviewers
 
@@ -30,10 +34,10 @@ Every reviewer gets the same self-contained brief. The format it asks for is the
 
 ```
 Review only. Do not edit files, commit, push, comment, or start agents.
-Repo: <abs path>  Base: <sha>  Revision: <sha or file list>
+Snapshot: <source path>  Diff: <patch path>  Revision: <snapshot revision>
 Goal: <what the work must do>  Out of scope: <...>  Checks run: <results>
-See: git diff <base> [-- <paths>]; git status --short (read untracked files).
-Read surrounding code and run read-only checks. Find bugs, broken callers,
+Read the patch and surrounding files from the snapshot only. Run read-only checks.
+Find bugs, broken callers,
 missing requirements, and code the goal does not need. Skip style unless it hides a bug.
 Reply in the Ystack findings format: F-numbered findings marked blocker, should,
 or nit, each with Claim, Evidence, and Fix, then VERDICT: APPROVE or CHANGES.
@@ -44,7 +48,9 @@ Later rounds: mark each earlier ID resolved or still open, with the reason.
 
 Check every finding against the files yourself. Fix the ones you accept with the smallest change when the user asked for fixes. Otherwise report them. Answer the rest with evidence: a file and line, a test, or command output. Do not agree just to end the review. Keep a ledger with the ID, reviewer, outcome (fixed, disputed, or declined), and reason.
 
-If your fixes changed behavior, start a fresh review of the new revision. Each round is a new delegation for every reviewer. Send the brief, the delta since the last round, and the ledger. Later rounds look only at changed code and open findings.
+If your fixes changed behavior, capture a new snapshot and start a fresh review. Each round is a new delegation for every reviewer. Send the brief, the delta since the last round, and the ledger. Later rounds look only at changed code and open findings.
+
+Before reporting approval, rerun the snapshot command with the same base and scope plus `--expect <revision>`. For a standalone document, compare its current SHA-256. If the input changed, the verdict belongs to the old input. Capture and review the current input before calling it approved.
 
 ## Rounds
 

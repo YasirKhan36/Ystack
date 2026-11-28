@@ -20,13 +20,13 @@
  {
   "prompt": "this paragraph sounds like chatgpt wrote it, can you fix that",
   "expect": [
-   "human"
+   "write"
   ]
  },
  {
   "prompt": "does this resume bullet make it sound like I only did the frontend?",
   "expect": [
-   "cold-read"
+   "write"
   ]
  },
  {
@@ -397,13 +397,13 @@
  {
   "prompt": "make the README sound less robotic",
   "expect": [
-   "human"
+   "write"
   ]
  },
  {
   "prompt": "check that my cover letter doesn't make it sound like I led the whole team",
   "expect": [
-   "cold-read"
+   "write"
   ]
  },
  {
@@ -442,7 +442,19 @@
   "prompt": "draft an email to my landlord about the broken heater",
   "expect": [
    "none",
-   "human"
+   "write"
+  ]
+ },
+ {
+  "prompt": "write an agent skill that walks through our deployment checklist",
+  "expect": [
+   "write"
+  ]
+ },
+ {
+  "prompt": "/write polish this cover letter and check what a recruiter would take away",
+  "expect": [
+   "write"
   ]
  }
 ]

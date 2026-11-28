@@ -49,16 +49,16 @@ The article distinguishes workflows that follow predefined code paths from agent
 
 Jenna Russell, Rishanth Rajendhran, Chau Minh Pham, Mohit Iyyer, and John Wieting. 2026. “StoryScope: Investigating idiosyncrasies in AI fiction.” [arXiv:2604.03136](https://arxiv.org/abs/2604.03136).
 
-A classifier using narrative structure reached 93.2% macro-F1 at distinguishing human and model fiction in the study's corpus. This is why `human` looks at how a draft is organized as well as at its phrasing.
+A classifier using narrative structure reached 93.2% macro-F1 at distinguishing human and model fiction in the study's corpus. This is why the voice guide in `write` looks at how a draft is organized as well as at its phrasing.
 
 ## Grice 1975
 
 H. P. Grice. 1975. “Logic and Conversation.” In Peter Cole and Jerry L. Morgan (eds.), *Syntax and Semantics*, vol. 3, *Speech Acts*, pp. 41–58. [Chapter](https://web.stanford.edu/class/psych205/papers/Grice-1975.pdf).
 
-Grice explains how people infer meaning beyond what a speaker explicitly says. This is why `cold-read` checks what a reader would infer from wording, emphasis, and omissions.
+Grice explains how people infer meaning beyond what a speaker explicitly says. This is why the reader-inference guide in `write` checks what a reader would infer from wording, emphasis, and omissions.
 
 ## Roberts 2012
 
 Craige Roberts. 2012. “Information structure in discourse: Towards an integrated formal theory of pragmatics.” *Semantics & Pragmatics* 5, article 6, pp. 1–69. [Paper](https://www.asc.ohio-state.edu/roberts.21/LSA/Roberts.InfoStr.2012.pdf).
 
-Roberts proposes that the question under discussion shapes what counts as relevant. This is why `cold-read` first asks what question the reader came to the passage with.
+Roberts proposes that the question under discussion shapes what counts as relevant. This is why the reader-inference guide first asks what question the reader came to the passage with.

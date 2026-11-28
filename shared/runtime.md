@@ -4,7 +4,7 @@ Shared rules for skills that delegate, open or watch pull requests, or use harne
 
 ## Models
 
-Delegates and reviewers come from the Reviewers roster in `POLICY.md`. Without a loaded `POLICY.md` (a skill copied on its own), use the reviewers the user or the project's instructions name, or else the default roster: Claude Opus and GPT Sol, both at high effort, on the default routes below. Resolve exact model IDs and effort options at runtime; do not hardcode them. A skill that names a model and effort for one step (the independent check in `cold-read`) is the user's choice: use it, and follow that skill's fallback if it is unavailable.
+Delegates and reviewers come from the Reviewers roster in `POLICY.md`. Without a loaded `POLICY.md` (a skill copied on its own), use the reviewers the user or the project's instructions name, or else the default roster: Claude Opus and GPT Sol, both at high effort, on the default routes below. Resolve exact model IDs and effort options at runtime; do not hardcode them. A skill that names a model and effort for one step (the cold-check mode of `write`) is the user's choice: use it, and follow that skill's fallback if it is unavailable.
 
 Use the route named in each row. `default` means the routes below for that model's family. An API key, a model family outside the roster, or a new paid service needs the user's explicit direction. Report any member that cannot run as missing.
 

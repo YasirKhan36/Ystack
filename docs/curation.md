@@ -5,7 +5,7 @@ Ystack started from three public collections, all MIT licensed, and adds skills 
 - **[Superpowers](https://github.com/obra/superpowers/tree/22f0b463e7a5e579904dd6211a520321035526f7)** 7.0.1 by Jesse Vincent: disciplined engineering workflows for debugging, TDD, plans, and review.
 - **[Matt Pocock's skills](https://github.com/mattpocock/skills/tree/5863806dd4e15c63174bee4e7515a4256792ecfa)** 1.2.3: interviews, planning, debugging, and writing workflows.
 - **[TStack](https://github.com/t3dotgg/tstack/tree/11e37a74d0a6868c121cd0910ab2b3bd9873b92a)** by Theo Browne: pull-request workflows for T3 Code.
-- **Written here:** `companion`, `human`, and `cold-read`.
+- **Written here:** `companion` and `write` (includes the former `cold-read` workflow).
 
 ## How the cuts were made
 
@@ -36,7 +36,7 @@ Personal preferences such as attribution, branch names, and which models review 
 | `using-superpowers` | Dropped: Harnesses already choose skills by their descriptions, so a router skill only repeats them. |
 | `verification-before-completion` | Kept as `receipts` |
 | `writing-plans` | Kept as `game-plan` |
-| `writing-skills` | Dropped: Maintainer guidance. It lives in docs/writing-skills.md. |
+| `writing-skills` | Adapted: Maintainer guidance in the `write` skill, linked from docs/writing-skills.md. |
 
 ## Matt Pocock's skills
 
@@ -74,7 +74,7 @@ Personal preferences such as attribution, branch names, and which models review 
 | `wayfinder` | Dropped: A heavy tracker workflow for rare multi-session efforts. |
 | `wizard` | Dropped: Too narrow a job for a general stack. |
 | `writing-beats` | Dropped: A personal writing workflow, not engineering work. |
-| `writing-for-agents` | Dropped: Maintainer guidance. It lives in docs/writing-skills.md. |
+| `writing-for-agents` | Adapted: Maintainer guidance in the `write` skill, linked from docs/writing-skills.md. |
 | `writing-fragments` | Dropped: A personal writing workflow, not engineering work. |
 | `writing-shape` | Dropped: A personal writing workflow, not engineering work. |
 

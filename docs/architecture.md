@@ -5,7 +5,7 @@ Ystack is a folder of skills plus the small amount of glue that lets every codin
 ## The three layers an agent sees
 
 | Layer | File | When the agent reads it | What it holds |
-|---|---|---|---|
+|---|---|---|---|---|
 | Policy | [`POLICY.md`](../POLICY.md) | Every session, through a pointer in the harness's global instruction file | Where the skills live, the default models, what `full-send`, `full-stop`, `takeover`, and `companion` permit |
 | Skill | `skills/<name>/SKILL.md` | When the request matches the skill's `description`, or the user names it | One workflow: its steps, examples, and a `**Reply:**` line saying what "done" looks like |
 | Runtime | [`shared/runtime.md`](../shared/runtime.md) | Only when a skill that delegates, handles PRs, or uses harness tools links it | How to start other agents in each harness, wait for them, link and watch PRs, and keep secrets out |
@@ -16,20 +16,22 @@ Rules that apply to many skills live once, in `POLICY.md` or `shared/runtime.md`
 
 ## How each harness finds the skills
 
-`tools/install.py` links every skill folder into two places and adds a pointer to `POLICY.md` in each harness's global instructions.
+`tools/install.py` selects harnesses from existing config folders or explicit `--harness` flags. It links the chosen profile into their skill roots and writes a `POLICY.md` pointer where the harness supports an instruction file.
 
-| Harness | Skills folder | Global instructions | Starting another agent |
-|---|---|---|---|
-| T3 Code (primary) | its provider's folder | its provider's file | `delegate_task` |
-| Claude Code | `~/.claude/skills` | `~/.claude/CLAUDE.md` | Agent tool; `codex exec` for GPT Sol |
-| Codex | `~/.agents/skills` | `~/.codex/AGENTS.md` | native subagents; `claude -p` for Claude Opus |
-| Cursor | `~/.agents/skills` | a user rule in Cursor's settings (added by hand) | native subagents |
-| Gemini CLI | `~/.agents/skills` | `~/.gemini/GEMINI.md` | native subagents, or either CLI |
-| OpenCode | `~/.agents/skills` | `~/.config/opencode/AGENTS.md` | native subagents |
-| GitHub Copilot CLI | `~/.agents/skills` | `~/.copilot/copilot-instructions.md` | native subagents |
-| Pi | `~/.agents/skills` | `~/.pi/agent/AGENTS.md` | native subagents on its configured model, or either CLI |
+| Harness | Skills folder | Global instructions | Reviewer launch route | Companion coordination |
+|---|---|---|---|---|
+| T3 Code (primary) | its provider's folder | its provider's file | `delegate_task` | Direct thread messages and shared board |
+| Claude Code | `~/.claude/skills` | `~/.claude/CLAUDE.md` | Agent tool; `codex exec` for GPT Sol | Shared board at check-in |
+| Codex | `~/.agents/skills` | `~/.codex/AGENTS.md` | native subagents; `claude -p` for Claude Opus | Shared board at check-in |
+| Cursor | `~/.agents/skills` | a user rule in Cursor's settings (added by hand) | native subagents | Shared board at check-in |
+| Gemini CLI | `~/.agents/skills` | `~/.gemini/GEMINI.md` | native subagents, or either CLI | Shared board at check-in |
+| OpenCode | `~/.agents/skills` | `~/.config/opencode/AGENTS.md` | native subagents | Shared board at check-in |
+| GitHub Copilot CLI | `~/.agents/skills` | `~/.copilot/copilot-instructions.md` | native subagents | Shared board at check-in |
+| Pi | `~/.agents/skills` | `~/.pi/agent/AGENTS.md` | native subagents on its configured model, or either CLI | Shared board at check-in |
 
-The installer writes the Codex and Claude Code pointers, plus pointers for other harnesses whose config directories exist. It keeps the older `~/.codex/skills/human` link when `human` is selected. Cursor users can add a user rule pointing at `POLICY.md`. In VS Code, use the workspace or user skill location supported by your Copilot version.
+The installer skips personal skill collisions and prunes retired links owned by this checkout. Cursor users add a user rule pointing at `POLICY.md`. T3 Code reads the selected provider's configuration. In VS Code, use the workspace or user skill location supported by your Copilot version.
+
+The installer and installed validator were run against all seven selectable harness configurations in disposable homes on macOS. CI runs the automated installer tests on Linux and macOS. The table describes integration routes. Live skill loading and review depend on the harness version, the tools it exposes, and an authenticated model. On macOS and Linux the Companion board helper uses Git and a filesystem lock. Windows users can run that helper in WSL.
 
 See [Installing and checks](install.md) for profiles, backups, rollback, and copying one skill.
 

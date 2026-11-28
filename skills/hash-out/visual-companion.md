@@ -58,6 +58,8 @@ Show 2–4 options per screen, put the question on the page, and match fidelity 
 
 ## Stop
 
+Stop the server when the visual part of the conversation is done. Keep it open between turns only while the user is still comparing screens. On supported systems it also stops when the launching harness process exits. The idle timeout covers sessions where the harness owner cannot be tracked.
+
 ```bash
 bash scripts/stop-server.sh <session_dir>   # the folder holding content/ and state/
 ```

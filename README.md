@@ -6,7 +6,7 @@ I spent months working through mine. I tried different frameworks and skill coll
 
 I'm not publishing it to solve every issue you run into. Everyone's work is a little different. This is my solution to the problems I ran into, and I hope some of it is useful to you.
 
-It's 16 skills built around one loop: decide what to build, build it, prove it works, get it reviewed by someone who didn't write it, ship it, and keep going across sessions. Each skill does one job in that loop as concrete steps, and ends with something you can check yourself. That last part matters more than it sounds. Studies of self-correction found that models struggle to catch mistakes by rereading their work and can improve when they get reliable feedback from a test or command ([Kamoi et al., 2024](docs/sources.md#kamoi-et-al-2024)).
+It's 15 skills built around one loop: decide what to build, build it, prove it works, get it reviewed by someone who didn't write it, ship it, and keep going across sessions. Each skill does one job in that loop as concrete steps, and ends with something you can check yourself. That last part matters more than it sounds. Studies of self-correction found that models struggle to catch mistakes by rereading their work and can improve when they get reliable feedback from a test or command ([Sources](docs/sources.md#kamoi-et-al-2024)).
 
 I run it in T3 Code with Claude Opus and GPT Sol reviewing each other, because those are the subscriptions I have. The models, the number of reviewers, and the harness are all settings, so yours can be different.
 
@@ -17,9 +17,13 @@ You need Git and Python 3.11 or later.
 ```sh
 git clone https://github.com/YasirKhan36/Ystack.git
 cd Ystack
-python3 tools/install.py --profile lean           # preview the changes
-python3 tools/install.py --profile lean --apply   # link the skills
+python3 tools/install.py --profile full           # preview the changes
+python3 tools/install.py --profile full --apply   # link the skills
 ```
+
+The full profile includes all 15 skills. Use `--profile lean` for 10 skills. It leaves out `game-plan`, `build`, `clean-room`, `takeover`, and `handoff`. The installer uses the harness configuration folders it finds. Pass `--harness codex` or `--harness claude` to choose explicitly. It skips existing personal skills with the same names. To undo an install, run `python3 tools/install.py --rollback <record>` with the printed record. [Harness setup and capabilities](docs/architecture.md#how-each-harness-finds-the-skills)
+
+**Try one skill first.** From the checkout, follow the [copy-one instructions](docs/install.md#copy-one-skill) for `receipts`. In a new session, ask “Use receipts to check whether the test suite passes.” Expect the command it ran and the observed result, including failures or skipped tests.
 
 ### Or let your agent set it up
 
@@ -44,11 +48,11 @@ Set up Ystack (https://github.com/YasirKhan36/Ystack) for me. Ask before anythin
 
 Skills load at the start of a session, so open a new one when it's done.
 
-**Jump to:** [the loop](#the-loop) · [calls and reflexes](#calls-and-reflexes) · [your rules](#your-rules) · [how it works](#how-it-works) · [council and companion](#council-and-companion) · [writing skills](#two-writing-skills) · [what isn't here](#what-isnt-here) · [make it yours](#make-it-yours) · [credit](#credit)
+**Jump to:** [the loop](#the-loop) · [calls](#calls) · [reflexes](#reflexes) · [your rules](#your-rules) · [how it works](#how-it-works) · [council and companion](#council-and-companion) · [writing reflexes](#writing-reflexes) · [what isn't here](#what-isnt-here) · [make it yours](#make-it-yours) · [credit](#credit)
 
 ## The loop
 
-| Stage | Skills | What you can count on |
+| Stage | Skills | What the workflow aims to produce |
 |---|---|---|
 | Decide | `hash-out`, `game-plan` | Decisions settled before code, and a plan where every task ends in a check |
 | Build | `build`, `clean-room` | Work done in an isolated checkout, alone or fanned out to helpers, with tests first when you want them |
@@ -56,17 +60,13 @@ Skills load at the start of a session, so open a new one when it's done.
 | Review | `red-pen`, `council` | Findings checked against the code, from reviewers who didn't write it. [How](docs/reviews.md) |
 | Ship | `full-stop`, `full-send`, `babysit`, `takeover` | A PR that's proven, reviewed, and green, merged only if you said so. [How](docs/shipping.md) |
 | Carry on | `handoff`, `companion` | State written down where the next thread can read it. [How](docs/companion.md) |
-| Write | `human`, `cold-read` | Prose that doesn't read like a model wrote it, or imply more than you meant |
+| Write | `write` | Prose in your voice, wording checked with a fresh reader, and instructions agents can follow |
 
 Everything else is either yours to decide, in [your rules](#your-rules), or something a capable agent already does well from a plain request. See [what isn't here](#what-isnt-here).
 
-## Calls and reflexes
+## Calls
 
-Ten are **calls**, skills you name when you want that workflow. The other six are **reflexes**, which the agent is meant to pick up on its own when the work calls for them. "Meant to" is doing some work in that sentence. A skill is an instruction, not a guarantee, and a model deep into a long session will sometimes skip one. When it matters, name the skill.
-
-### Calls
-
-Calls are the skills you make on purpose. Name one when you want that workflow.
+Calls are the 6 skills I usually start by naming.
 
 ```
 council: what would you block this change on?
@@ -76,7 +76,6 @@ full send. land it once it's green and reviewed.
 start the companion workflow for this project.
 grill me on this background-job design before I build it.
 take over PR 41. keep the original author's credit.
-humanize this cover letter.
 ```
 
 | Call | What you get | Lean |
@@ -87,30 +86,24 @@ humanize this cover letter.
 | [`full-send`](skills/full-send/SKILL.md) | The same, carried through the merge | ✓ |
 | [`takeover`](skills/takeover/SKILL.md) | Someone else's PR, branch, or thread, rebased, finished, and with their credit kept | |
 | [`hash-out`](skills/hash-out/SKILL.md) | An interview that settles the decisions before anything gets built | ✓ |
-| [`repro`](skills/repro/SKILL.md) | A failing reproduction first, then the fix that makes it pass | ✓ |
-| [`red-pen`](skills/red-pen/SKILL.md) | Findings ranked by severity, each with a concrete failure case | ✓ |
-| [`human`](skills/human/SKILL.md) | A draft restructured so it no longer reads like a model wrote it, based on the StoryScope study (University of Maryland and Google DeepMind) | ✓ |
-| [`cold-read`](skills/cold-read/SKILL.md) | Text that leaves its reader with the right takeaway, checked by a fresh agent that sees only what the reader sees: PR descriptions, status updates, reports, docs, and résumés | ✓ |
 
 `full-stop` and `full-send` need a GitHub remote and a reviewer they can reach. The default reviewers are Claude Opus and GPT Sol. If you only have one of them, see [Questions](#questions).
 
-### Reflexes
+## Reflexes
 
-Reflexes fire by themselves. Ask for the outcome and the agent picks up the right one: a failing reproduction before a fix, an isolated checkout before risky work, proof before it says done, and a watch on CI after a push. You can name any of them, but you never have to remember one. Every harness shows the agent each skill's one-line description at the start of a session, and the agent loads a skill when your request matches it. The descriptions are written around situations, not commands, so plain requests are enough:
+Reflexes are the other 9 skills. The agent is meant to pick them up on its own when the work calls for them.
 
-**"The date parser returns the wrong day for timestamps near midnight. Fix it."**
-- `repro` makes the wrong day show up on command before the agent touches the parser.
-- `receipts` won't let it say "fixed" until that same command passes.
+```
+The date parser returns the wrong day for timestamps near midnight. Fix it.
+Implement the plan in docs/plan.md, but don't touch what I have open.
+The reviewer left comments on my PR. Go address them.
+Make this release note sound like I wrote it.
+Will this update make the team think the rollout is finished?
+```
 
-**"Implement the plan in docs/plan.md, but don't touch what I have open."**
-- `build` works through the plan task by task.
-- `clean-room` does the work in a separate checkout, so your open files stay as they are.
+At the start of a session, the harness shows the agent each skill's one-line description. The agent loads a skill when your request matches it. The date-parser request calls for `repro` to reproduce the bug and `receipts` to show the same check passing. The plan request calls for `build` to work through the plan and `clean-room` to protect your open work. The PR request calls for `babysit` to address the review and watch CI.
 
-**"The reviewer left comments on my PR. Go address them."**
-- `babysit` checks each comment against the code, fixes the real ones, and replies in every thread, including the ones it declined.
-- Then it watches CI until the PR is ready.
-
-None of those requests mention a skill. Each one brings in steps a bare agent would usually skip. That's most of the value of the reflexes: the steps people forget to ask for happen because of how the request reads. If one doesn't load when you expect it to, name it.
+"Meant to" is doing some work here. A skill is an instruction, not a guarantee, and a model deep into a long session will sometimes skip one. When it matters, name the skill.
 
 | Reflex | What it does | Lean |
 |---|---|---|
@@ -120,6 +113,9 @@ None of those requests mention a skill. Each one brings in steps a bare agent wo
 | [`receipts`](skills/receipts/SKILL.md) | Shows the evidence before any claim that something is fixed, passing, or ready | ✓ |
 | [`babysit`](skills/babysit/SKILL.md) | Watches a PR through review and CI, fixes real findings, and answers every thread | ✓ |
 | [`handoff`](skills/handoff/SKILL.md) | Writes a self-contained brief so another session can carry on, when `companion` isn't on | |
+| [`write`](skills/write/SKILL.md) | Drafts in your voice, checks what readers will infer, and writes instructions for agents | ✓ |
+| [`repro`](skills/repro/SKILL.md) | A failing reproduction first, followed by the fix when you ask for one | ✓ |
+| [`red-pen`](skills/red-pen/SKILL.md) | Findings ranked by severity, each with a concrete failure case | ✓ |
 
 Where each skill came from, and what was cut and why, is in [curation](docs/curation.md).
 
@@ -134,13 +130,13 @@ Preferences don't belong in skills. Whether commits mention a model, how branche
 | Commits | Follow the repo's conventions |
 | Reviewers | Claude Opus and GPT Sol |
 | Delivery review | A `council` loop with GPT Sol |
-| Cold reader for `cold-read` | GPT Luna |
+| Cold reader for `write` | GPT Luna |
 
 A project's `AGENTS.md` or `CLAUDE.md` overrides any of these for that project.
 
 ## How it works
 
-Nothing runs in the background. Agents just read files:
+Ystack installs no always-on service. Agents read files, and the optional visual helper runs only when started for a design session:
 
 - **`POLICY.md`** loads every session, through a short pointer the installer adds to each harness's global instructions. It holds your rules, your reviewers, and when an agent should stop and ask you.
 - **`skills/<name>/SKILL.md`** loads only when a request matches the skill. Until then, the harness sees just its name and one-line description.
@@ -174,43 +170,19 @@ Most of Ystack makes one agent more careful. These two calls do something a sing
 | **What it leaves behind** | Findings, a verdict, and a ledger of what was fixed | A board of goals and decisions, and a timeline of how they changed |
 | **Reach for it when** | You want a check before something ships or can't be undone | The work is too big or too long for one context window |
 
-**`council`** hands the work to reviewers who didn't write it, by default on another model family. They all get the same frozen revision and a brief without the author's opinion, and the author has to answer every finding in a ledger. It runs as a panel, with every reviewer at once, or as a loop, with one reviewer until it approves the final diff. [How council works, and why not just ask the same model](docs/reviews.md).
+**`council`** hands the work to reviewers who didn't write it, by default on another model family. They all get the same captured source and diff or design document, with a brief without the author's opinion, and the author has to answer every finding in a ledger. It runs as a panel, with every reviewer at once, or as a loop, with one reviewer until it approves the final diff. [How council works, and why not just ask the same model](docs/reviews.md).
 
 **`companion`** turns every thread you start in a project into a member of one group. Each thread holds a role and works from a shared board of goals, contracts, and messages, so no single context has to hold the whole project. I plan with one thread, then have it start as many others as the work needs, and they prompt each other until it's done. [How companion works, how I use it, and why not five subagents](docs/companion.md).
 
 They work together. A `companion` role asks another role for review, and when no thread on another model is running, it starts one through `council`.
 
-## Two writing skills
+## Writing reflexes
 
-Most of what a coding agent produces is code, but plenty of what ships is prose: PR descriptions, READMEs, release notes, the email explaining why the deadline moved. These two skills are the only ones here that aren't about code. If I had to cut Ystack down to a few skills, these two would stay.
+[`write`](skills/write/SKILL.md) covers three jobs. For “Make this release note sound like me,” it works on the draft's structure and keeps your facts and voice. For “Will this update make the team think the rollout is finished?”, it checks what a reader would infer from the wording. For “Write a skill for our deploy process,” it helps turn the process into steps an agent can follow and outcomes it can verify. [Sources](docs/sources.md) · [Writing for agents](docs/writing-skills.md)
 
-**[`human`](skills/human/SKILL.md) fixes the shape of the writing, not just the surface.** Most "humanizers" swap out em dashes and the word "delve," but that isn't where machine writing gives itself away. StoryScope found differences in how people and models structure fiction. That is where `human` starts when it edits a draft. It stops the piece from spelling out its own moral, names the actual book, person, or number instead of a vague reference, and ends on something concrete. It can write a draft from scratch, rewrite one, or just list what gives the draft away.
+Ask for a draft with `/write make this release note sound like me`. To include a fresh reader, try `/write make this release note sound like me and check what readers would take away`. The [independent check](skills/write/references/cold-check.md) gives GPT Luna the context the audience gets. If the first pass calls for a substantial fix, a second fresh reader checks the revision. In Codex, use `$write` with the same wording.
 
-<details>
-<summary>What the study found</summary>
-
-The [StoryScope study](docs/sources.md#storyscope), from the University of Maryland and Google DeepMind, compared human and model writing on the same prompts. On that fiction corpus, a classifier using narrative structure distinguished human and model stories with a 93.2% macro-F1 score.
-
-</details>
-
-**[`cold-read`](skills/cold-read/SKILL.md) checks what a reader will take away, which is often not what you wrote.** Readers don't just take in the literal words. They infer from what you chose to mention, what you put first, what you qualified, and what you left out. A sentence can be true in every word and still mislead. Models are bad at this, and I think it's the most common way good work gets misread. They check each sentence for accuracy, but they write from inside the author's context, so they can't see what the text implies to someone who wasn't there.
-
-It shows up everywhere text gets handed to someone:
-
-- **A status update** that says "we tested the import and shipped the export" makes the reader wonder whether the export was tested.
-- **A PR description** with one careful qualifier makes the reviewer suspect the one area you meant to reassure them about.
-- **An agent's own report** that says "the tests pass" reads as "it works," even when the tests never touch the change. That matters here more than anywhere, since the whole stack runs on agents telling you what they did.
-- **A résumé line** like "Helped migrate the billing service" is accurate, and it tells a recruiter you were a helper.
-- **A summary that leads with one example** reads as the whole scope of the work.
-
-<details>
-<summary>How <code>cold-read</code> checks a draft</summary>
-
-The skill reads the passage as its actual audience would: who they are, what they already know, and what question they came with. It writes down the takeaway they'd form, finds the wording or placement that causes a wrong one, and makes the smallest fix that keeps your voice and facts. Because the author can't read their own text cold, it then gives the finished text to a separate agent that sees only what the real reader sees, with none of your intent or notes. Where that agent's reading differs from what you meant, the text gets another fix. The approach comes from linguistics, specifically [Grice's work on implicature](docs/sources.md#grice-1975) and [Roberts's work on questions under discussion](docs/sources.md#roberts-2012).
-
-</details>
-
-Use `human` to shape a draft and `cold-read` on the final wording. Either one works alone.
+Say your update reads, “We tested the import and shipped the export.” A teammate might read that as a sign that the export went out untested. If both passed, say so. If only the import passed, say what you know about the export. A fresh reader can flag the ambiguity before your teammate has to ask.
 
 ## What isn't here
 
@@ -230,7 +202,7 @@ Project conventions such as issue labels, glossaries, and decision records belon
 
 Ystack is my setup. Fork it and make it yours. Every skill is a Markdown file, so if one handles your repo badly, edit it.
 
-- **Swap the models.** The reviewer roster is a table in [`POLICY.md`](POLICY.md). Add Gemini, drop to a single reviewer, or change the effort level. `council` runs one reviewer per row. The delivery review that `full-stop` and `full-send` require, and the cold reader for `cold-read`, are set there too. [Reviewer setup](docs/reviewers.md) shows the edits.
+- **Swap the models.** The reviewer roster is a table in [`POLICY.md`](POLICY.md). Add Gemini, drop to a single reviewer, or change the effort level. `council` runs one reviewer per row. The delivery review that `full-stop` and `full-send` require, and the cold reader for `write`, are set there too. [Reviewer setup](docs/reviewers.md) shows the edits.
 - **Change the lean set.** Edit the `lean` list in [`profiles.json`](profiles.json) and apply the lean profile again.
 - **Fix a step that's wrong for your repo.** Skills are plain Markdown. Edit the one that misbehaves and run `python3 tools/validate.py`. [Writing skills](docs/writing-skills.md) explains the shape the skills follow.
 - **Set your rules** for attribution, branch names, and commits in the Your rules section of [`POLICY.md`](POLICY.md#your-rules). Override them for one repo in its `AGENTS.md` or `CLAUDE.md`.
@@ -238,7 +210,7 @@ Ystack is my setup. Fork it and make it yours. Every skill is a Markdown file, s
 
 ## Installing and checks
 
-Preview with `python3 tools/install.py`, then rerun with `--apply`.
+Preview with `python3 tools/install.py --profile full`, then rerun with `--apply`. Use the same profile and harness options for both.
 To roll back, run `python3 tools/install.py --rollback <record>` with the printed record.
 Run `python3 tools/validate.py` and `python3 tools/test_install.py`.
 See [Installing and checks](docs/install.md) for profiles, plugin options, and what each check covers.
@@ -255,14 +227,14 @@ Yes. The reflexes and most calls work with any model. Set `council` to a single 
 <details>
 <summary>Why skills and not hooks?</summary>
 
-Hooks are tied to one harness, while every harness can read the same text, so a workflow written as a skill behaves the same in Claude Code and in Codex. The tradeoff is enforcement. A hook can block an action, while a skill can only ask for something.
+The same Markdown can describe a workflow in several harnesses. How agents find it, start reviewers, and message peers depends on the harness. A skill asks the model to follow steps, while a hook can enforce an action. [Harness capabilities](docs/architecture.md#how-each-harness-finds-the-skills)
 
 </details>
 
 <details>
 <summary>Does Ystack send anything off my machine?</summary>
 
-No. The installer only creates links and edits local config files. `companion` keeps its board in an untracked `.ystack/` folder that git ignores, and never commits it. Your code still goes to whichever model providers your harness uses, under your own accounts, as it would without Ystack.
+The installer creates links and edits local configuration. Companion stores its board in `.ystack/` and checks that Git ignores the board files and has no staged or tracked entries under that directory. Model calls run through your harness and configured providers. A reviewer can receive the code or task-relevant excerpts it needs for the review.
 
 </details>
 
@@ -281,7 +253,7 @@ Ystack began from Superpowers, Matt Pocock's skills, and TStack, which overlap a
 - **[Matt Pocock](https://github.com/mattpocock)** for [his skills](https://github.com/mattpocock/skills). Ystack's design interviews, debugging feedback loop, and plan handoffs come from his.
 - **[Theo Browne](https://github.com/t3dotgg)** for [TStack](https://github.com/t3dotgg/tstack) and [T3 Code](https://github.com/pingdotgg/t3code). `council`, `full-send`, `full-stop`, `takeover`, and `babysit` began as TStack's.
 - **[Lauren Tan](https://github.com/poteto)** for [pstack](https://github.com/cursor/plugins/tree/main/pstack). Every skill here was rewritten in its format: one job per skill, concrete steps, and a line that defines when the work is done. Its README showed me how to write about a personal setup.
-- **The StoryScope authors** (Russell, Rajendhran, Pham, Iyyer, and Wieting) for showing how much narrative structure can reveal about the authorship of fiction. `human` draws on that finding.
+- **The StoryScope authors** (Russell, Rajendhran, Pham, Iyyer, and Wieting) for showing how much narrative structure can reveal about the authorship of fiction. `write` draws on that finding.
 
 Ystack is MIT licensed, as are all three collections it draws on. Their licenses are in [`licenses/`](licenses/). [Curation](docs/curation.md) shows which upstream skill became which Ystack skill.
 

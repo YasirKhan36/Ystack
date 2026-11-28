@@ -35,4 +35,6 @@ Word each question so a bare "yes" accepts the recommendation. Dispatch a subage
 
 When the user would understand a question better by seeing it (layouts, visual styles, diagrams), show it. Use the harness's own preview or artifact tools, or the [browser companion](visual-companion.md).
 
+If you start the browser companion, stop that visual session when the visual questions are settled, when the user asks to stop, or before handing off the design. Preserve screens the user asked to keep. If the harness exits abruptly, the server's owner watchdog or idle timeout handles cleanup.
+
 **Reply:** the settled decisions, the recommended approach and the alternatives dropped, the assumptions you made, and the next step.

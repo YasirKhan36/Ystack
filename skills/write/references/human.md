@@ -1,8 +1,3 @@
----
-name: "human"
-description: "Write or rewrite text so it reads human at the structural level, based on the StoryScope study (UMD + Google DeepMind). Use when the user types /human, asks to humanize text, or wants writing that doesn't sound like AI."
----
-
 # Human
 
 Most humanizers scrub the surface: em dashes, "delve," rule-of-three lists. That helps a little, but it misses where AI writing actually gives itself away.
@@ -11,10 +6,10 @@ In the StoryScope study (Russell, Rajendhran, Pham, Iyyer, Wieting; University o
 
 This skill fixes the shape first and the surface second.
 
-## Two ways it gets used
+## Drafting and rewriting
 
-1. **Write from scratch.** The user types /human followed by a request ("/human write a LinkedIn post about my first month freelancing"). Write the piece with the principles below built in from the first draft. Don't write an AI-shaped draft and then patch it.
-2. **Rewrite.** The user pastes text and asks to humanize it. Diagnose it against the principles, then rewrite. Keep the author's meaning, facts, and voice. Change the structure, not the substance.
+1. **Write from scratch.** The user asks for a draft in a natural voice, such as "Write a LinkedIn post about my first month freelancing in my voice." Write the piece with the principles below built in from the first draft. Don't write an AI-shaped draft and then patch it.
+2. **Rewrite.** The user asks to make existing text sound natural or closer to their voice. Diagnose it against the principles, then rewrite. Keep the author's meaning, facts, and voice. Change the structure, not the substance.
 
 If the user says "audit" or "what's wrong with this," list the structural problems you found with the line each one appears in, and only rewrite if they ask.
 
@@ -91,7 +86,7 @@ Deliver the finished writing and stop. Don't preface it, don't explain the princ
 **Before (AI-shaped):**
 > When I quit my job to freelance, my heart pounded and my palms were slick with sweat. The first month was a whirlwind of challenges and growth. I learned that success isn't about having all the answers, it's about embracing the journey. In the end, I realized that taking the leap was the best decision I ever made.
 
-**After (/human):**
+**After:**
 > Three weeks into freelancing I had one client, $640 in invoices, and a Notion page titled "backup plan" that I'd opened four times. I was scared, honestly. Not of failing, more of having to explain it at Christmas. Then the client referred her sister. I still don't know if this works. But I haven't opened the backup plan since Tuesday.
 
 What moved: the feeling is named instead of shown through sweaty palms, vague "challenges" became specific numbers and a named tool, the moral ("embracing the journey") is gone, and the ending stays open instead of declaring the best decision ever.

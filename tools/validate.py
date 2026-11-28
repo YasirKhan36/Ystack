@@ -8,11 +8,12 @@ import subprocess
 import sys
 from urllib.parse import unquote
 
-from install import profile_skill_names
+from install import HARNESSES, native_skill_roots, plugin_configurations, profile_skill_names, read_plugin_config, selected_harnesses
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--installed", action="store_true")
 parser.add_argument("--profile", choices=("full", "lean"), default="full")
+parser.add_argument("--harness", action="append", choices=HARNESSES, help="select a harness instead of detecting it; repeat as needed")
 arguments = parser.parse_args()
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -107,12 +108,19 @@ for path in (ROOT / "skills").rglob("*"):
             errors.append(str(error))
 
 if arguments.installed:
+    harnesses = selected_harnesses(arguments.harness, home=Path.home())
+    check(bool(harnesses), "No harness configuration directories found. Select a harness with --harness.")
+    for _, path, parse in plugin_configurations(harnesses, home=Path.home()):
+        try:
+            read_plugin_config(path, parse)
+        except ValueError as error:
+            errors.append(str(error))
     try:
         selected = profile_skill_names(ROOT, arguments.profile, skills)
     except (KeyError, OSError, ValueError) as error:
         errors.append(str(error))
     else:
-        for folder in [Path.home() / ".agents/skills", Path.home() / ".claude/skills"]:
+        for folder in native_skill_roots(harnesses, home=Path.home()):
             for name, path in skills.items():
                 candidate = folder / name
                 linked = candidate.resolve() == path.parent.resolve()

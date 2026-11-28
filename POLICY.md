@@ -39,4 +39,4 @@ These are the owner's preferences. Skills read them and never hardcode their own
 
 **Delivery review:** `council` in loop mode with GPT Sol. `full-stop` and `full-send` need its approval on the final diff. Write `council` for a panel of every row. If GPT Sol isn't available to you, loop with the first reviewer row instead.
 
-**Cold reader:** latest GPT Luna, extra-high effort. This is the fresh reader `cold-read` uses. If GPT Luna isn't available to you, use any reviewer row on a different model from the one that wrote the text.
+**Cold reader:** latest GPT Luna, extra-high effort. This is the fresh reader the cold-check mode of `write` uses. If GPT Luna isn't available to you, use any reviewer row on a different model from the one that wrote the text.

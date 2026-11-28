@@ -26,3 +26,5 @@ jobs:
         run: python3 tools/validate.py
       - name: Test installer and rollback
         run: python3 tools/test_install.py
+      - name: Test workflow scripts
+        run: python3 tools/test_workflow_scripts.py

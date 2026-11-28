@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Print a companion timestamp or set up the private board files."""
+"""Print a companion timestamp, set up the private board files, or update them under a lock."""
 
 import argparse
 from datetime import datetime
@@ -7,11 +7,53 @@ import fcntl
 import os
 from pathlib import Path
 import subprocess
+import tempfile
+
+
+def main_worktree():
+    worktrees = subprocess.check_output(["git", "worktree", "list", "--porcelain", "-z"])
+    return Path(os.fsdecode(worktrees.split(b"\0", 1)[0].removeprefix(b"worktree ")))
+
+
+def stamp():
+    return datetime.now().strftime("%Y-%m-%d %H:%M")
+
+
+def update(expect, replace, timeline):
+    """Replace one exact span of the board and append a timeline entry, all under one lock."""
+    board = main_worktree() / ".ystack"
+    path, log = board / "companion.md", board / "timeline-companion.md"
+    for item in (path, log):
+        if item.is_symlink() or not item.is_file():
+            raise OSError(f"{item} is missing; run --setup first")
+    lock = os.open(board / "companion.lock", os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        text = path.read_text()
+        if expect is not None:
+            count = text.count(expect)
+            if count != 1:
+                raise LookupError(f"expected text found {count} times; re-read the board and retry if the change still applies")
+            text = text.replace(expect, replace)
+            fd, temp = tempfile.mkstemp(dir=board, prefix=".companion.", suffix=".md")
+            try:
+                with os.fdopen(fd, "w") as file:
+                    file.write(text)
+                    file.flush()
+                    os.fsync(file.fileno())
+                os.replace(temp, path)
+            except BaseException:
+                Path(temp).unlink(missing_ok=True)
+                raise
+        if timeline:
+            with log.open("a") as file:
+                file.write(f"- {stamp()} · {timeline.strip()}\n")
+    finally:
+        os.close(lock)
 
 
 def setup():
-    worktrees = subprocess.check_output(["git", "worktree", "list", "--porcelain", "-z"])
-    main = Path(os.fsdecode(worktrees.split(b"\0", 1)[0].removeprefix(b"worktree ")))
+    main = main_worktree()
     exclude = subprocess.check_output(
         ["git", "-C", main, "rev-parse", "--git-path", "info/exclude"]
     )
@@ -65,9 +107,21 @@ def setup():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--setup", action="store_true", help="prepare the files in the main Git worktree and print their directory")
+    parser.add_argument("--expect", help="exact board text to replace; it must appear once")
+    parser.add_argument("--replace", help="replacement for --expect")
+    parser.add_argument("--timeline", help="timeline entry to append after the timestamp, such as '[roads] · <thread> · took the role'")
     args = parser.parse_args()
+    if (args.expect is None) != (args.replace is None):
+        parser.error("--expect and --replace go together")
     try:
-        print(setup() if args.setup else datetime.now().strftime("%Y-%m-%d %H:%M"))
+        if args.setup:
+            print(setup())
+        elif args.expect is not None or args.timeline:
+            update(args.expect, args.replace, args.timeline)
+        else:
+            print(stamp())
+    except LookupError as error:
+        parser.exit(3, f"{parser.prog}: {error}\n")
     except (OSError, subprocess.CalledProcessError) as error:
         parser.exit(1, f"{parser.prog}: {error}\n")
 

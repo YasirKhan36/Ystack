@@ -8,7 +8,10 @@ import subprocess
 import sys
 from urllib.parse import unquote
 
-from install import HARNESSES, native_skill_roots, plugin_configurations, profile_skill_names, read_plugin_config, selected_harnesses
+from install import (
+    HARNESSES, checkout_link, instruction_pointer, native_skill_roots,
+    plugin_configurations, profile_skill_names, read_plugin_config, selected_harnesses,
+)
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--installed", action="store_true")
@@ -59,6 +62,27 @@ for name, path in skills.items():
     if runtime.exists() or runtime.is_symlink():
         check(runtime.resolve() == (ROOT / "shared/runtime.md").resolve(), name + " runtime reference diverged")
 
+# Calls and reflexes are a design rule. POLICY.md names the calls; every other
+# skill is a reflex. A call triggers only on the user's request, and the README
+# lists each kind in its own table.
+policy_text = (ROOT / "POLICY.md").read_text()
+calls_line = re.search(r"(?m)^- \*\*Calls\*\*.*$", policy_text)
+check(calls_line is not None, "POLICY.md must list the calls")
+calls = set(re.findall(r"`([a-z0-9-]+)`", calls_line.group(0))) if calls_line else set()
+for name in sorted(calls - set(skills)):
+    errors.append("POLICY.md lists unknown call " + name)
+readme_text = (ROOT / "README.md").read_text()
+def table_skills(heading):
+    section = re.search(r"(?ms)^## " + heading + r"\n(.*?)(?=^## )", readme_text)
+    return set(re.findall(r"(?m)^\| \[`([a-z0-9-]+)`\]", section.group(1))) if section else set()
+check(table_skills("Calls") == calls, "README Calls table must list exactly the calls in POLICY.md")
+check(table_skills("Reflexes") == set(skills) - calls, "README Reflexes table must list exactly the other skills")
+for name in sorted(calls & set(skills)):
+    header = skills[name].read_text().split("---", 2)[1]
+    description = re.search(r"(?m)^description:\s*(.*)$", header)
+    check(description is not None and "the user" in description.group(1), "Call " + name + " must trigger only on the user's request")
+    check("\n**Always:** " in skills[name].read_text(), "Call " + name + " must state its guarantees in an **Always:** line")
+
 # The README is the catalog. A skill it never mentions is easy to miss.
 readme = (ROOT / "README.md").read_text()
 for name in skills:
@@ -107,28 +131,51 @@ for path in (ROOT / "skills").rglob("*"):
         except SyntaxError as error:
             errors.append(str(error))
 
+try:
+    lean = profile_skill_names(ROOT, "lean", skills)
+except (OSError, ValueError) as error:
+    errors.append(str(error))
+    lean = None
+
+collisions = []
 if arguments.installed:
-    harnesses = selected_harnesses(arguments.harness, home=Path.home())
+    home = Path.home()
+    harnesses = selected_harnesses(arguments.harness, home=home)
     check(bool(harnesses), "No harness configuration directories found. Select a harness with --harness.")
-    for _, path, parse in plugin_configurations(harnesses, home=Path.home()):
+    for harness in sorted(harnesses):
+        _, relative = HARNESSES[harness]
+        if relative is None:
+            continue
+        path = home / relative
+        try:
+            text = path.read_text()
+            expected = instruction_pointer(text, root=ROOT, claude=harness == "claude")
+        except (OSError, ValueError) as error:
+            errors.append(f"Global policy pointer in {path}: {error}")
+        else:
+            check(text == expected, f"Missing or outdated global policy pointer in {path}")
+    for _, path, parse in plugin_configurations(harnesses, home=home):
         try:
             read_plugin_config(path, parse)
         except ValueError as error:
             errors.append(str(error))
-    try:
-        selected = profile_skill_names(ROOT, arguments.profile, skills)
-    except (KeyError, OSError, ValueError) as error:
-        errors.append(str(error))
-    else:
-        for folder in native_skill_roots(harnesses, home=Path.home()):
+    selected = lean if arguments.profile == "lean" else skills
+    if selected is not None:
+        for folder in native_skill_roots(harnesses, home=home):
             for name, path in skills.items():
                 candidate = folder / name
-                linked = candidate.resolve() == path.parent.resolve()
+                own_link = checkout_link(candidate, root=ROOT)
+                linked = own_link is not None and candidate.resolve() == path.parent.resolve()
                 if name in selected:
-                    check(linked, "Native source mismatch " + str(candidate))
+                    if (candidate.exists() or candidate.is_symlink()) and not linked and own_link is None:
+                        collisions.append(str(candidate))
+                    else:
+                        check(linked, "Native source mismatch " + str(candidate))
                 else:
                     check(not linked, "Unexpected skill for " + arguments.profile + " profile: " + str(candidate))
 
 result = {"skills": len(skills), "errors": errors, "warnings": warnings}
+if arguments.installed:
+    result["preserved_collisions"] = collisions
 print(json.dumps(result, indent=2))
 sys.exit(bool(errors))

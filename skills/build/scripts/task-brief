@@ -3,14 +3,14 @@
 # implementer reads in one call, so the task text never has to be pasted
 # through the controller's context.
 #
-# Usage: task-brief PLAN_FILE TASK_NUMBER [OUTFILE]
+# Usage: task-brief PLAN_FILE TASK_NUMBER [OUTFILE|--check]
 # Default OUTFILE: <repo-root>/.ystack/work/<plan-basename>/task-<N>-brief.md
 # (per plan and per worktree; concurrent runs of the SAME plan in the same
 # working tree share it).
 set -euo pipefail
 
 if [ $# -lt 2 ] || [ $# -gt 3 ]; then
-  echo "usage: task-brief PLAN_FILE TASK_NUMBER [OUTFILE]" >&2
+  echo "usage: task-brief PLAN_FILE TASK_NUMBER [OUTFILE|--check]" >&2
   exit 2
 fi
 
@@ -18,7 +18,13 @@ plan=$1
 n=$2
 [ -f "$plan" ] || { echo "no such plan file: $plan" >&2; exit 2; }
 
-if [ $# -eq 3 ]; then
+[[ "$n" =~ ^[0-9]+$ ]] || { echo "invalid task number: $n" >&2; exit 2; }
+
+check_only=false
+if [ "${3:-}" = --check ]; then
+  check_only=true
+  out=/dev/null
+elif [ $# -eq 3 ]; then
   out=$3
 else
   # Invoke via bash rather than direct exec: some extractors (Python zipfile)
@@ -27,17 +33,38 @@ else
   out="$dir/task-${n}-brief.md"
 fi
 
-awk -v n="$n" '
-  /^```/ { infence = !infence }
-  !infence && /^#+[ \t]+Task[ \t]+[0-9]+/ {
-    intask = ($0 ~ ("^#+[ \t]+Task[ \t]+" n "([^0-9]|$)"))
+if ! awk -v n="$n" '
+  {
+    line = $0
+    sub(/^[ ]?[ ]?[ ]?/, "", line)
+    if (match(line, /^(````*|~~~~*)/)) {
+      fence = substr(line, 1, RLENGTH)
+      rest = substr(line, RLENGTH + 1)
+      if (!infence) {
+        infence = fence
+      } else if (substr(fence, 1, 1) == substr(infence, 1, 1) &&
+                 length(fence) >= length(infence) && rest ~ /^[ \t]*$/) {
+        infence = ""
+      }
+      if (level) print
+      next
+    }
+    if (!infence && match(line, /^#+([ \t]+|$)/)) {
+      heading = line
+      sub(/[ \t].*$/, "", heading)
+      depth = length(heading)
+      if (depth <= 6) {
+        if (level && depth <= level) exit
+        if (!level && line ~ ("^#+[ \t]+Task[ \t]+" n "([^[:alnum:]_]|$)")) level = depth
+      }
+    }
+    if (level) print
   }
-  intask { print }
-' "$plan" > "$out"
-
-if [ ! -s "$out" ]; then
+  END { if (!level) exit 3 }
+' < "$plan" > "$out"; then
   echo "task ${n} not found in ${plan} (no heading matching 'Task ${n}')" >&2
   exit 3
 fi
 
+$check_only && exit 0
 echo "wrote ${out}: $(wc -l < "$out" | tr -d ' ') lines"

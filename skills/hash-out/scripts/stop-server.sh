@@ -2,9 +2,8 @@
 # Stop the brainstorm server and clean up
 # Usage: stop-server.sh <session_dir>
 #
-# Kills the server process. Only deletes session directory if it's
-# under /tmp (ephemeral). Persistent directories (.ystack/) are
-# kept so mockups can be reviewed later.
+# Kills the server process. Deletes sessions marked ephemeral at startup.
+# Persistent and legacy sessions are kept so mockups can be reviewed later.
 
 SESSION_DIR="$1"
 
@@ -109,9 +108,12 @@ if [[ -f "$PID_FILE" ]]; then
   rm -f "$PID_FILE" "$SERVER_ID_FILE" "${STATE_DIR}/server.log"
   mark_stopped "stop-server.sh"
 
-  # Only delete ephemeral /tmp directories
-  if [[ "$SESSION_DIR" == /tmp/* ]]; then
-    rm -rf "$SESSION_DIR"
+  if [[ -f "$STATE_DIR/session-ephemeral" && "$(cat "$STATE_DIR/session-ephemeral")" == "true" ]]; then
+    session_path="$(CDPATH='' cd -- "$SESSION_DIR" && pwd -P)"
+    temp_parent="$(cd /tmp && pwd -P)"
+    if [[ "${session_path%/*}" == "$temp_parent" && "${session_path##*/}" =~ ^brainstorm-[0-9]+-[0-9]+$ ]]; then
+      rm -rf -- "$session_path"
+    fi
   fi
 
   echo '{"status": "stopped"}'

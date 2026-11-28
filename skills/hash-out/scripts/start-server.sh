@@ -72,11 +72,11 @@ if [[ -z "$URL_HOST" ]]; then
 fi
 
 if [[ -n "$IDLE_TIMEOUT_MINUTES" ]]; then
-  if ! [[ "$IDLE_TIMEOUT_MINUTES" =~ ^[0-9]+$ ]] || [[ "$IDLE_TIMEOUT_MINUTES" -lt 1 ]]; then
+  if ! [[ "$IDLE_TIMEOUT_MINUTES" =~ ^[0-9]+$ ]] || (( 10#$IDLE_TIMEOUT_MINUTES < 1 )); then
     echo "{\"error\": \"--idle-timeout-minutes must be a positive integer\"}"
     exit 1
   fi
-  export BRAINSTORM_IDLE_TIMEOUT_MS=$(( IDLE_TIMEOUT_MINUTES * 60 * 1000 ))
+  export BRAINSTORM_IDLE_TIMEOUT_MS=$(( 10#$IDLE_TIMEOUT_MINUTES * 60 * 1000 ))
 fi
 
 is_windows_like_shell() {
@@ -114,12 +114,16 @@ umask 077
 SESSION_ID="$$-$(date +%s)"
 
 if [[ -n "$PROJECT_DIR" ]]; then
+  mkdir -p -- "$PROJECT_DIR" || exit 1
+  PROJECT_DIR="$(CDPATH='' cd -- "$PROJECT_DIR" && pwd -P)" || exit 1
+  EPHEMERAL="false"
   SESSION_DIR="${PROJECT_DIR}/.ystack/brainstorm/${SESSION_ID}"
   # Persist the bound port and key per project so a restart reuses them and an
   # already-open browser tab reconnects to the same URL with a valid cookie.
   export BRAINSTORM_PORT_FILE="${PROJECT_DIR}/.ystack/brainstorm/.last-port"
   export BRAINSTORM_TOKEN_FILE="${PROJECT_DIR}/.ystack/brainstorm/.last-token"
 else
+  EPHEMERAL="true"
   SESSION_DIR="/tmp/brainstorm-${SESSION_ID}"
 fi
 
@@ -129,7 +133,8 @@ LOG_FILE="${STATE_DIR}/server.log"
 SERVER_ID_FILE="${STATE_DIR}/server-instance-id"
 
 # Create fresh session directory with content and state peers
-mkdir -p "${SESSION_DIR}/content" "$STATE_DIR"
+mkdir -p "${SESSION_DIR}/content" "$STATE_DIR" || exit 1
+printf '%s\n' "$EPHEMERAL" > "$STATE_DIR/session-ephemeral" || exit 1
 
 SERVER_ID=""
 if [[ -r /dev/urandom ]]; then

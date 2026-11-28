@@ -56,23 +56,36 @@ def build_prompt(skills, cases):
     )
 
 
+def run_provider(command, prompt, timeout):
+    provider = Path(command[0]).name
+    try:
+        result = subprocess.run(command, input=prompt, capture_output=True, text=True, timeout=timeout)
+    except subprocess.TimeoutExpired as error:
+        diagnostic = (error.stderr or error.stdout or b"").decode(errors="replace").strip()
+        raise SystemExit(f"{provider} timed out after {timeout}s\n{diagnostic}") from error
+    except OSError as error:
+        raise SystemExit(f"Could not run {provider}: {error}") from error
+    if result.returncode:
+        diagnostic = result.stderr.strip() or result.stdout.strip()
+        raise SystemExit(f"{provider} exited {result.returncode}\n{diagnostic}")
+    return result
+
+
 def ask_claude(prompt, model):
-    result = subprocess.run(
-        ["claude", "-p", "--model", model, "--output-format", "text", "--tools", ""],
-        input=prompt, capture_output=True, text=True, timeout=600,
-    )
-    return result.stdout
+    result = run_provider(["claude", "-p", "--model", model, "--output-format", "text", "--tools", ""], prompt, 600)
+    return result.stdout or result.stderr
 
 
 def ask_codex(prompt, binary, model):
     with tempfile.TemporaryDirectory() as folder:
         out = Path(folder) / "answer.txt"
-        subprocess.run(
+        result = run_provider(
             [binary, "exec", "-m", model, "-c", 'model_reasoning_effort="medium"', "-s", "read-only",
              "--skip-git-repo-check", "--ephemeral", "--ignore-user-config", "-C", folder, "-o", str(out), "-"],
-            input=prompt, capture_output=True, text=True, timeout=900,
+            prompt, 900,
         )
-        return out.read_text() if out.exists() else ""
+        answer = out.read_text() if out.exists() else ""
+        return answer or result.stderr or result.stdout
 
 
 def parse(text):
@@ -92,8 +105,14 @@ def main():
     parser.add_argument("--jobs", type=int, default=6)
     parser.add_argument("--cases", default=str(ROOT / "tools/routing-cases.json"))
     args = parser.parse_args()
+    if args.runs < 1:
+        parser.error("--runs must be positive")
+    if args.jobs < 1:
+        parser.error("--jobs must be positive")
     skills = descriptions()
     all_cases = json.loads(Path(args.cases).read_text())
+    if not isinstance(all_cases, list) or not all_cases:
+        parser.error("--cases must contain a nonempty list of routing cases")
     for case in all_cases:
         for name in case["expect"]:
             if name != "none" and name not in skills:

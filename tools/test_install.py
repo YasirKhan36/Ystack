@@ -24,14 +24,13 @@ class InstallationTests(unittest.TestCase):
         self.base = Path(self.temporary.name)
         self.root = self.base / "Ystack"
         self.user_home = self.base / "user"
-        for name in ["human", "build"]:
+        for name in ["write", "build"]:
             path = self.root / "skills" / name
             path.mkdir(parents=True)
             (path / "SKILL.md").write_text("---\nname: " + name + "\ndescription: Example skill\n---\n")
-        (self.root / "profiles.json").write_text('{"lean": ["human"]}')
+        (self.root / "profiles.json").write_text('{"lean": ["write"]}')
         codex = self.user_home / ".codex"
-        (codex / "skills/human").mkdir(parents=True)
-        (codex / "skills/human/SKILL.md").write_text("Original personal content")
+        (codex / "skills").mkdir(parents=True)
         self.config = codex / "config.toml"
         self.original_config = (
             'model = "gpt-6.1-sol"\n'
@@ -56,36 +55,32 @@ class InstallationTests(unittest.TestCase):
         self.temporary.cleanup()
 
     def test_writing_upgrade_removes_retired_links_and_preserves_personal_skill(self):
-        INSTALLER.install(True)
+        for folder, name in [(".agents", "human"), (".claude", "cold-read"), (".codex", "human")]:
+            directory = self.user_home / folder / "skills"
+            directory.mkdir(parents=True, exist_ok=True)
+            (directory / name).symlink_to(self.root / "skills" / name)
         personal = self.user_home / ".agents/skills/cold-read"
         personal.mkdir()
         (personal / "SKILL.md").write_text("Personal skill")
-        old_cold_read = self.root / "skills/cold-read"
-        (self.user_home / ".claude/skills/cold-read").symlink_to(old_cold_read)
-        retired = self.root / "skills" / "human"
-        shutil.rmtree(retired)
-        skill = self.root / "skills/write"
-        skill.mkdir()
-        (skill / "SKILL.md").write_text("---\nname: write\n---\n")
-        (self.root / "profiles.json").write_text('{"lean": ["write"]}')
 
         INSTALLER.install(True, profile="lean")
 
         self.assertEqual((personal / "SKILL.md").read_text(), "Personal skill")
         self.assertFalse((self.user_home / ".claude/skills/cold-read").is_symlink())
-        for folder in [".agents", ".claude", ".codex"]:
+        for folder in [".agents", ".codex"]:
             self.assertFalse((self.user_home / folder / "skills/human").is_symlink())
         for folder in [".agents", ".claude"]:
             self.assertEqual(
                 (self.user_home / folder / "skills/write").resolve(),
-                skill.resolve(),
+                (self.root / "skills/write").resolve(),
             )
+        self.assertFalse((self.user_home / ".codex/skills/write").is_symlink())
 
     def test_install_is_idempotent_and_rollback_restores_originals(self):
         INSTALLER.install(True)
         record = Path(json.loads((self.root / "installation.json").read_text())["record"])
         for folder in [".agents", ".claude"]:
-            for name in ["human", "build"]:
+            for name in ["write", "build"]:
                 self.assertEqual((self.user_home / folder / "skills" / name).resolve(), (self.root / "skills" / name).resolve())
         policy = self.root / "POLICY.md"
         self.assertIn(f"Read {policy}", (self.user_home / ".codex/AGENTS.md").read_text())
@@ -96,13 +91,12 @@ class InstallationTests(unittest.TestCase):
         self.assertEqual(json.loads((self.root / "installation.json").read_text())["record"], str(record))
         INSTALLER.rollback(record)
         self.assertEqual(self.config.read_text(), self.original_config)
-        self.assertEqual((self.user_home / ".codex/skills/human/SKILL.md").read_text(), "Original personal content")
-        self.assertFalse((self.user_home / ".agents/skills/human").exists())
+        self.assertFalse((self.user_home / ".agents/skills/write").exists())
         self.assertFalse((self.user_home / ".codex/AGENTS.md").exists())
         self.assertFalse((self.user_home / ".claude/CLAUDE.md").exists())
 
     def test_personal_skill_collisions_are_skipped_unless_explicitly_replaced(self):
-        path = self.user_home / ".agents/skills/human"
+        path = self.user_home / ".agents/skills/write"
         path.mkdir(parents=True)
         (path / "SKILL.md").write_bytes(b"Personal skill\r\n")
         other = self.user_home / ".agents/skills/build"
@@ -174,7 +168,7 @@ class InstallationTests(unittest.TestCase):
                 INSTALLER.install(True, disable_overlapping_plugins=True)
         self.assertEqual(self.config.read_text(), self.original_config)
         self.assertEqual(self.claude_settings.read_text(), self.original_claude_settings)
-        self.assertFalse((self.user_home / ".agents/skills/human").exists())
+        self.assertFalse((self.user_home / ".agents/skills/write").exists())
         self.assertFalse((self.user_home / ".codex/AGENTS.md").exists())
 
     def test_explicit_harness_limits_install_and_handles_fresh_home(self):
@@ -183,7 +177,7 @@ class InstallationTests(unittest.TestCase):
             with self.assertRaisesRegex(SystemExit, "No harness"):
                 INSTALLER.install(True)
             INSTALLER.install(True, harnesses=["gemini"])
-        self.assertTrue((self.user_home / ".agents/skills/human").is_symlink())
+        self.assertTrue((self.user_home / ".agents/skills/write").is_symlink())
         self.assertIn("POLICY.md", (self.user_home / ".gemini/GEMINI.md").read_text())
         self.assertFalse((self.user_home / ".codex").exists())
         self.assertFalse((self.user_home / ".claude").exists())
@@ -205,7 +199,7 @@ class InstallationTests(unittest.TestCase):
         relative = self.user_home / ".agents/skills/retired-too"
         relative.parent.mkdir(parents=True, exist_ok=True)
         relative.symlink_to(os.path.relpath(self.root / "skills" / "retired-too", relative.parent))
-        moved = self.user_home / ".agents/skills/human"
+        moved = self.user_home / ".agents/skills/write"
         moved.symlink_to(self.root / "skills" / "retired")
         unrelated = self.user_home / ".claude/skills/elsewhere"
         unrelated.symlink_to(self.base / "other" / "elsewhere")
@@ -214,7 +208,7 @@ class InstallationTests(unittest.TestCase):
         INSTALLER.install(True)
         self.assertFalse(stale.is_symlink())
         self.assertFalse(relative.is_symlink())
-        self.assertEqual(moved.resolve(), (self.root / "skills" / "human").resolve())
+        self.assertEqual(moved.resolve(), (self.root / "skills" / "write").resolve())
         self.assertTrue(unrelated.is_symlink())
         self.assertFalse(retired_legacy.is_symlink())
         record = Path(json.loads((self.root / "installation.json").read_text())["record"])
@@ -236,7 +230,7 @@ class InstallationTests(unittest.TestCase):
 
         INSTALLER.install(True, profile="lean")
         for folder in (agents, claude):
-            self.assertTrue((folder / "human").is_symlink())
+            self.assertTrue((folder / "write").is_symlink())
             self.assertFalse((folder / "build").is_symlink())
         self.assertTrue((agents / "my-alias").is_symlink())
         self.assertTrue((claude / "other").is_symlink())
@@ -254,23 +248,143 @@ class InstallationTests(unittest.TestCase):
         instructions.write_text(instructions.read_text() + "\n# User changed this later\n")
         with self.assertRaises(SystemExit):
             INSTALLER.rollback(record)
-        self.assertTrue((self.user_home / ".claude/skills/human").is_symlink())
+        self.assertTrue((self.user_home / ".claude/skills/write").is_symlink())
         self.assertIn("User changed this later", instructions.read_text())
 
+    def test_rollback_refuses_missing_backup_before_restoring_anything(self):
+        INSTALLER.install(True, disable_overlapping_plugins=True)
+        record = Path(json.loads((self.root / "installation.json").read_text())["record"])
+        changes = json.loads(record.read_text())["changes"]
+        backup = Path(next(entry["backup"] for entry in changes if entry["path"] == str(self.config)))
+        installed_config = self.config.read_bytes()
+        installed_settings = self.claude_settings.read_bytes()
+        installed_skill = self.user_home / ".agents/skills/write"
+        installed_target = installed_skill.readlink()
+        backup.unlink()
+
+        with self.assertRaisesRegex(SystemExit, r"Missing rollback backup") as raised:
+            INSTALLER.rollback(record)
+
+        self.assertIn(str(backup), str(raised.exception))
+        self.assertEqual(self.config.read_bytes(), installed_config)
+        self.assertEqual(self.claude_settings.read_bytes(), installed_settings)
+        self.assertEqual(installed_skill.readlink(), installed_target)
+
+    def test_rollback_copy_failure_preserves_live_files(self):
+        INSTALLER.install(True, disable_overlapping_plugins=True)
+        record = Path(json.loads((self.root / "installation.json").read_text())["record"])
+        installed_config = self.config.read_bytes()
+        installed_settings = self.claude_settings.read_bytes()
+
+        def fail_copy(source, destination):
+            destination.write_bytes(b"partial copy")
+            raise OSError("Injected backup copy failure")
+
+        with patch.object(shutil, "copy2", fail_copy):
+            with self.assertRaisesRegex(OSError, "Injected backup copy failure"):
+                INSTALLER.rollback(record)
+
+        self.assertEqual(self.config.read_bytes(), installed_config)
+        self.assertEqual(self.claude_settings.read_bytes(), installed_settings)
+
     def test_partial_failure_restores_existing_personal_files(self):
+        personal = self.user_home / ".agents/skills/write"
+        personal.mkdir(parents=True)
+        (personal / "SKILL.md").write_text("Original personal content")
         real_symlink = Path.symlink_to
 
         def failing_symlink(path, target, *arguments, **keywords):
-            if path == self.user_home / ".codex/skills/human":
+            if path == self.user_home / ".claude/skills/build":
                 raise OSError("Injected failure")
             return real_symlink(path, target, *arguments, **keywords)
 
         with patch.object(Path, "symlink_to", failing_symlink):
             with self.assertRaises(OSError):
                 INSTALLER.install(True, replace_existing_skills=True)
-        self.assertEqual((self.user_home / ".codex/skills/human/SKILL.md").read_text(), "Original personal content")
+        self.assertEqual((personal / "SKILL.md").read_text(), "Original personal content")
         self.assertEqual(self.config.read_text(), self.original_config)
-        self.assertFalse((self.user_home / ".claude/skills/human").exists())
+        self.assertFalse((self.user_home / ".claude/skills/write").exists())
+
+    def test_pointer_write_failure_rolls_back_and_preserves_old_pointer(self):
+        pointer = self.root / "installation.json"
+        pointer.write_text('{"record":"previous"}\n')
+        original_replace = Path.replace
+
+        def fail_on_pointer(path, target):
+            if target == pointer:
+                raise OSError("Injected installation pointer write failure")
+            return original_replace(path, target)
+
+        original_write = Path.write_text
+
+        def fail_on_direct_write(path, *args, **kwargs):
+            if path == pointer:
+                raise OSError("Injected installation pointer write failure")
+            return original_write(path, *args, **kwargs)
+
+        with patch.object(Path, "replace", fail_on_pointer), patch.object(Path, "write_text", fail_on_direct_write):
+            with self.assertRaisesRegex(OSError, "Injected installation pointer write failure"):
+                INSTALLER.install(True, disable_overlapping_plugins=True)
+        self.assertEqual(pointer.read_text(), '{"record":"previous"}\n')
+        self.assertEqual(self.config.read_text(), self.original_config)
+        self.assertEqual(self.claude_settings.read_text(), self.original_claude_settings)
+        self.assertFalse((self.user_home / ".agents/skills/write").exists())
+        self.assertFalse((self.user_home / ".codex/AGENTS.md").exists())
+
+    def test_install_and_rollback_preserve_config_symlinks(self):
+        instructions = self.user_home / ".codex/AGENTS.md"
+        originals = {
+            self.config: self.original_config,
+            self.claude_settings: self.original_claude_settings,
+            instructions: "My own instructions\n",
+        }
+        targets = {}
+        for config, original in originals.items():
+            config.unlink(missing_ok=True)
+            target = self.base / config.name
+            target.write_text(original)
+            link = Path(os.path.relpath(target, config.parent))
+            config.symlink_to(link)
+            targets[config] = (target, link)
+
+        INSTALLER.install(True, disable_overlapping_plugins=True)
+        record = Path(json.loads((self.root / "installation.json").read_text())["record"])
+        for config, (target, link) in targets.items():
+            self.assertEqual(config.readlink(), link)
+            self.assertNotEqual(target.read_text(), originals[config])
+        INSTALLER.rollback(record)
+        for config, (target, link) in targets.items():
+            self.assertEqual(config.readlink(), link)
+            self.assertEqual(target.read_text(), originals[config])
+
+    def test_opt_in_edits_inline_and_dotted_toml_without_reformatting(self):
+        superpowers = '"superpowers@openai-curated-remote"'
+        writing = '"mattpocock-skills@openai-curated-remote"'
+        for original, disabled in (
+            (f'plugins = {{ {superpowers} = {{ enabled = true }}, {writing} = {{}} }} # keep\n',
+             f'plugins = {{ {superpowers} = {{ enabled = false }}, {writing} = {{enabled = false}} }} # keep\n'),
+            (f'plugins.{superpowers}.enabled = true # keep\nplugins.{writing}.label = "keep"\n',
+             f'plugins.{superpowers}.enabled = false # keep\nplugins.{writing}.enabled = false\nplugins.{writing}.label = "keep"\n'),
+            (f'[plugins]\n{superpowers}.enabled = true # keep\n',
+             f'[plugins]\n{superpowers}.enabled = false # keep\n'),
+        ):
+            with self.subTest(original=original):
+                self.config.write_text(original)
+                INSTALLER.install(True, disable_overlapping_plugins=True)
+                self.assertEqual(self.config.read_text(), disabled)
+                record = Path(json.loads((self.root / "installation.json").read_text())["record"])
+                INSTALLER.rollback(record)
+                self.assertEqual(self.config.read_text(), original)
+
+    def test_truncated_pointer_is_reported_before_install_writes(self):
+        instructions = self.user_home / ".codex/AGENTS.md"
+        original = "Keep personal content\n" + INSTALLER.MARKER_START + "\n"
+        instructions.write_text(original)
+        with self.assertRaisesRegex(SystemExit, r"AGENTS.md: invalid Ystack managed block"):
+            INSTALLER.install(True, disable_overlapping_plugins=True)
+        self.assertEqual(instructions.read_text(), original)
+        self.assertFalse((self.user_home / ".agents").exists())
+        self.assertEqual(self.config.read_text(), self.original_config)
 
 
 class WorkflowScriptTests(unittest.TestCase):
@@ -310,6 +424,25 @@ class WorkflowScriptTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn(result.stdout, (before, date()))
         self.assertFalse((self.repo / ".ystack").exists())
+
+    def test_companion_update_swaps_exact_lines_and_appends_timeline(self):
+        self.assertEqual(self.run_script(self.companion, "--setup").returncode, 0)
+        board = self.repo / ".ystack/companion.md"
+        timeline = self.repo / ".ystack/timeline-companion.md"
+        result = self.run_script(self.companion, "--expect", "", "--replace", "## Roles\n- [api] · vacant\n")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        result = self.run_script(
+            self.companion, "--expect", "- [api] · vacant", "--replace", "- [api] · holder t1",
+            "--timeline", "[api] · t1 · took the role",
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(board.read_text(), "## Roles\n- [api] · holder t1\n")
+        self.assertEqual(board.stat().st_mode & 0o777, 0o600)
+        self.assertRegex(timeline.read_text(), r"^- \d{4}-\d\d-\d\d \d\d:\d\d · \[api\] · t1 · took the role\n$")
+        stale = self.run_script(self.companion, "--expect", "- [api] · vacant", "--replace", "- [api] · holder t2")
+        self.assertEqual(stale.returncode, 3)
+        self.assertEqual(board.read_text(), "## Roles\n- [api] · holder t1\n")
+        self.assertEqual(self.git("status", "--porcelain", "--ignored"), "!! .ystack/")
 
     def test_companion_setup_is_private_and_idempotent_from_a_worktree(self):
         linked = self.root / "linked worktree"
@@ -394,6 +527,75 @@ class WorkflowScriptTests(unittest.TestCase):
         self.assertIn("Review input changed", changed.stderr)
         self.assertEqual((source / "new.txt").read_text(), "new file\n")
 
+    def test_council_exports_committed_blob_without_smudge_filter(self):
+        base = self.git("rev-parse", "HEAD")
+        self.git("config", "core.filemode", "true")
+        self.git("config", "filter.review-test.clean", "cat")
+        self.git("config", "filter.review-test.smudge", "sed 's/blob/checkout/'")
+        self.git("config", "filter.review-test.required", "true")
+        (self.repo / ".gitattributes").write_text("*.sh filter=review-test\n")
+        script = self.repo / "filtered.sh"
+        script.write_bytes(b"#!/bin/sh\nprintf 'blob\\n'\n")
+        script.chmod(0o755)
+        self.git("add", ".gitattributes", script.name)
+        self.git("commit", "-m", "Add filtered executable")
+        blob = subprocess.check_output(["git", "show", f"HEAD:{script.name}"], cwd=self.repo)
+
+        result = self.run_script(self.review, "--base", base)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        snapshot = json.loads(result.stdout)
+        source = Path(snapshot["source"])
+        self.addCleanup(shutil.rmtree, source.parent)
+        verify = self.run_script(self.review, "--base", base, "--expect", snapshot["revision"])
+        self.assertEqual(verify.returncode, 0, verify.stderr)
+        self.assertEqual((source / script.name).read_bytes(), blob)
+        self.assertEqual((source / script.name).stat().st_mode & 0o777, 0o755)
+        self.assertEqual((source / ".gitattributes").stat().st_mode & 0o777, 0o644)
+
+    def test_council_rejects_private_paths_on_either_side(self):
+        base = self.git("rev-parse", "HEAD")
+        private = self.repo / ".ystack"
+        private.mkdir()
+        (private / "private.md").write_text("private board text")
+        self.git("add", "-f", ".ystack/private.md")
+        self.git("commit", "-m", "Track private file")
+        private_head = self.git("rev-parse", "HEAD")
+        for args in (("--base", base), ("--base", base, "--expect", "wrong")):
+            with self.subTest(args=args):
+                result = self.run_script(self.review, *args)
+                self.assertEqual(result.returncode, 1, result.stdout)
+                self.assertIn("private .ystack", result.stderr)
+        for change in (("rm", ".ystack/private.md"), ("mv", ".ystack/private.md", "public.md")):
+            with self.subTest(change=change):
+                self.git(*change)
+                self.git("commit", "-m", "Remove private path")
+                result = self.run_script(self.review, "--base", private_head)
+                self.git("reset", "--hard", private_head)
+                if not result.returncode:
+                    self.addCleanup(shutil.rmtree, Path(json.loads(result.stdout)["source"]).parent)
+                self.assertEqual(result.returncode, 1, result.stdout)
+                self.assertIn("private .ystack", result.stderr)
+
+    def test_council_exports_explicit_head_without_local_head_or_worktree(self):
+        base = self.git("rev-parse", "HEAD")
+        (self.repo / "pr.txt").write_text("PR change\n")
+        self.git("add", "pr.txt")
+        self.git("commit", "-m", "PR head")
+        head = self.git("rev-parse", "HEAD")
+        self.git("checkout", "--detach", base)
+        (self.repo / "pr.txt").write_text("unrelated local file\n")
+
+        result = self.run_script(self.review, "--base", base, "--head", head)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        snapshot = json.loads(result.stdout)
+        source = Path(snapshot["source"])
+        self.addCleanup(shutil.rmtree, source.parent)
+        self.assertTrue(snapshot["revision"].startswith(f"{base}:{head}:"))
+        self.assertEqual((source / "pr.txt").read_text(), "PR change\n")
+        self.assertIn("+PR change", Path(snapshot["diff"]).read_text())
+        verify = self.run_script(self.review, "--base", base, "--head", head, "--expect", snapshot["revision"])
+        self.assertEqual(verify.returncode, 0, verify.stderr)
+
     def test_attribution_lists_branch_and_commit_findings(self):
         self.git("checkout", "-qb", "Claude/fix")
         trailer = "Co-Authored-By: Codex <bot@example.com>"
@@ -405,16 +607,36 @@ class WorkflowScriptTests(unittest.TestCase):
         result = self.run_script(self.attribution, "--attribution", "none", "main")
         self.assertEqual(result.returncode, 1, result.stderr)
         self.assertEqual(result.stderr.splitlines(), [
-            "Disallowed attribution:", "branch: Claude/fix",
+            "Branch or attribution rule violations:", "branch: Claude/fix",
             f"{second}: {generated}", f"{first}: {trailer}",
         ])
 
     def test_attribution_preserves_human_credit_and_excludes_base(self):
-        self.git("checkout", "-qb", "fix/codex-support")
+        self.git("checkout", "-qb", "cursor/preserve-caret")
         self.git("commit", "--allow-empty", "-m", "Document Codex support", "-m",
-                 "Co-Authored-By: Jane Doe <jane@example.com>", "-s")
+                 "Co-Authored-By: Jane Cursor <jane@cursor.com>", "-s")
         result = self.run_script(self.attribution, "--attribution", "none", "main")
         self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_attribution_catches_real_tool_trailers(self):
+        self.git("checkout", "-qb", "roads/curves")
+        trailers = [
+            "Co-Authored-By: Claude Opus 4.6 (1M context) <noreply@anthropic.com>",
+            "Co-Authored-By: Cursor Agent <cursoragent@cursor.com>",
+            "Co-Authored-By: Gemini CLI <x@google.com>",
+            "Co-Authored-By: Aider (gpt-4) <noreply@aider.chat>",
+            "Co-Authored-By: Claude Fable <noreply@anthropic.com>",
+            "Co-Authored-By: Helper <noreply@openai.com>",
+        ]
+        for trailer in trailers:
+            self.git("commit", "--allow-empty", "-m", "Change", "-m", trailer)
+        result = self.run_script(self.attribution, "--attribution", "none", "main")
+        self.assertEqual(result.returncode, 1, result.stderr)
+        for trailer in trailers:
+            self.assertIn(trailer, result.stderr)
+        self.git("checkout", "-qb", "copilot/fix-1")
+        result = self.run_script(self.attribution, "--attribution", "none", "roads/curves")
+        self.assertIn("branch: copilot/fix-1", result.stderr)
 
     def test_attribution_reads_policy_and_accepts_project_override(self):
         installed = self.root / "Ystack/skills/full-send/scripts/check-attribution.py"
@@ -423,13 +645,22 @@ class WorkflowScriptTests(unittest.TestCase):
         link = self.root / "check-attribution"
         link.symlink_to(installed)
         policy = self.root / "Ystack/POLICY.md"
-        policy.write_text("- **Attribution:** none.\n")
+        branch_rule = "- **Branch names:** Describe the change. No tool or model prefixes.\n"
+        policy.write_text("- **Attribution:** none.\n" + branch_rule)
         self.git("checkout", "-qb", "codex/fix")
+        self.git("commit", "--allow-empty", "-m", "Change", "-m", "Generated with a tool")
         result = self.run_script(link, "main")
         self.assertEqual(result.returncode, 1, result.stderr)
         self.assertIn("branch: codex/fix", result.stderr)
+        self.assertIn("Generated with a tool", result.stderr)
         result = self.run_script(link, "main", "--attribution", "allow")
-        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn("branch: codex/fix", result.stderr)
+        self.assertNotIn("Generated with a tool", result.stderr)
+        result = self.run_script(link, "main", "--branch-names", "allow")
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertNotIn("branch: codex/fix", result.stderr)
+        self.assertIn("Generated with a tool", result.stderr)
         policy.write_text("- **Attribution:** allowed.\n")
         result = self.run_script(link, "main")
         self.assertEqual(result.returncode, 0, result.stderr)

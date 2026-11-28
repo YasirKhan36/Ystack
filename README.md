@@ -1,8 +1,4 @@
-![Ystack: skills for coding agents. Decide, build, prove, review, ship, carry on.](.github/social-preview.png)
-
-# Ystack
-
-**A set of skills for coding agents, and the setup I've settled into.**
+![Ystack, the setup I've settled into: a set of skills for coding agents. Decide, build, prove, review, ship, carry on.](.github/banner.png)
 
 Anyone who spends real time with agentic coding tools runs into problems. Most of us hit the same ones sooner or later, whatever model or harness we use.
 

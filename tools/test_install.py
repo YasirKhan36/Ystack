@@ -1,4 +1,4 @@
-"""Check installation reversibility and preservation of unrelated settings."""
+"""Check installation, rollback, and workflow scripts in temporary directories."""
 
 import contextlib
 import importlib.util
@@ -6,6 +6,8 @@ import io
 import json
 import os
 from pathlib import Path
+import shutil
+import subprocess
 import tempfile
 import tomllib
 import unittest
@@ -179,6 +181,116 @@ class InstallationTests(unittest.TestCase):
         self.assertEqual((self.user_home / ".codex/skills/human/SKILL.md").read_text(), "Original personal content")
         self.assertEqual(self.config.read_text(), self.original_config)
         self.assertFalse((self.user_home / ".claude/skills/human").exists())
+
+
+class WorkflowScriptTests(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name).resolve()
+        self.repo = self.root / "main worktree"
+        self.repo.mkdir()
+        self.git("init", "-q", "-b", "main")
+        self.git("config", "user.name", "Test Author")
+        self.git("config", "user.email", "author@example.com")
+        self.git("config", "commit.gpgsign", "false")
+        self.git("config", "core.hooksPath", str(self.root / "no-hooks"))
+        self.git("commit", "--allow-empty", "-m", "Base", "-m", "Generated with a tool")
+        self.scripts = Path(__file__).resolve().parents[1] / "skills"
+        self.companion = self.scripts / "companion/scripts/companion-board.py"
+        self.attribution = self.scripts / "full-send/scripts/check-attribution.py"
+
+    def git(self, *args, cwd=None):
+        return subprocess.run(
+            ["git", *args], cwd=cwd or self.repo, capture_output=True, text=True, check=True,
+        ).stdout.strip()
+
+    def run_script(self, script, *args, cwd=None):
+        return subprocess.run(
+            [script, *args], cwd=cwd or self.repo, capture_output=True, text=True,
+        )
+
+    def test_companion_timestamp_matches_date(self):
+        def date():
+            return subprocess.check_output(["date", "+%Y-%m-%d %H:%M"], text=True)
+
+        before = date()
+        result = self.run_script(self.companion)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn(result.stdout, (before, date()))
+        self.assertFalse((self.repo / ".ystack").exists())
+
+    def test_companion_setup_is_private_and_idempotent_from_a_worktree(self):
+        linked = self.root / "linked worktree"
+        self.git("worktree", "add", "-qb", "topic", str(linked))
+        exclude = self.repo / ".git/info/exclude"
+        exclude.write_text("# Keep this comment")
+        board = self.repo / ".ystack"
+        for _ in range(2):
+            result = self.run_script(self.companion, "--setup", cwd=linked)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(result.stdout.strip(), str(board))
+            self.assertEqual(exclude.read_text(), "# Keep this comment\n.ystack/\n")
+            self.assertFalse((linked / ".ystack").exists())
+            for name in ("companion.md", "timeline-companion.md"):
+                self.assertEqual((board / name).stat().st_mode & 0o777, 0o600)
+                self.git("check-ignore", f".ystack/{name}")
+                self.git("check-ignore", f".ystack/{name}", cwd=linked)
+                (board / name).write_text("Keep this entry\n")
+                (board / name).chmod(0o644)
+
+        result = self.run_script(self.companion, "--setup")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        for name in ("companion.md", "timeline-companion.md"):
+            self.assertEqual((board / name).read_text(), "Keep this entry\n")
+            self.assertEqual((board / name).stat().st_mode & 0o777, 0o600)
+
+    def test_attribution_lists_branch_and_commit_findings(self):
+        self.git("checkout", "-qb", "Claude/fix")
+        trailer = "Co-Authored-By: Codex <bot@example.com>"
+        generated = "🤖 Generated with an assistant"
+        self.git("commit", "--allow-empty", "-m", "First", "-m", trailer)
+        first = self.git("rev-parse", "--short", "HEAD")
+        self.git("commit", "--allow-empty", "-m", "Second", "-m", generated)
+        second = self.git("rev-parse", "--short", "HEAD")
+        result = self.run_script(self.attribution, "--attribution", "none", "main")
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertEqual(result.stderr.splitlines(), [
+            "Disallowed attribution:", "branch: Claude/fix",
+            f"{second}: {generated}", f"{first}: {trailer}",
+        ])
+
+    def test_attribution_preserves_human_credit_and_excludes_base(self):
+        self.git("checkout", "-qb", "fix/codex-support")
+        self.git("commit", "--allow-empty", "-m", "Document Codex support", "-m",
+                 "Co-Authored-By: Jane Doe <jane@example.com>", "-s")
+        result = self.run_script(self.attribution, "--attribution", "none", "main")
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_attribution_reads_policy_and_accepts_project_override(self):
+        installed = self.root / "Ystack/skills/full-send/scripts/check-attribution.py"
+        installed.parent.mkdir(parents=True)
+        shutil.copy2(self.attribution, installed)
+        link = self.root / "check-attribution"
+        link.symlink_to(installed)
+        policy = self.root / "Ystack/POLICY.md"
+        policy.write_text("- **Attribution:** none.\n")
+        self.git("checkout", "-qb", "codex/fix")
+        result = self.run_script(link, "main")
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn("branch: codex/fix", result.stderr)
+        result = self.run_script(link, "main", "--attribution", "allow")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        policy.write_text("- **Attribution:** allowed.\n")
+        result = self.run_script(link, "main")
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_workflow_scripts_show_help_outside_a_repo(self):
+        for script in (self.companion, self.attribution):
+            with self.subTest(script=script.name):
+                result = self.run_script(script, "--help", cwd=self.root)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn("usage:", result.stdout)
 
 
 if __name__ == "__main__":

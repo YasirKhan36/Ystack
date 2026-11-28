@@ -20,7 +20,7 @@ What makes it more than "ask another model":
 <details>
 <summary><b>Why not just ask the same model to double-check?</b></summary>
 
-A second pass by the same model, or a subagent the author briefed, starts from the author's framing. It's told what the change is for and, usually, what the author already believes about it. So it tends to look in the same places and accept the same assumptions. Models judging their own output tend to rate it higher ([Panickssery et al., 2024](https://arxiv.org/abs/2404.13076)), and rarely catch their own reasoning errors without outside feedback ([Huang et al., 2023](https://arxiv.org/abs/2310.01798)). A different model family makes different mistakes, and a brief that leaves out the author's opinion lets the reviewer form its own. That matches my experience. I haven't yet measured how much more Ystack's own setup catches.
+A second pass by the same model, or a subagent the author briefed, starts from the author's framing. It's told what the change is for and, usually, what the author already believes about it. So it tends to look in the same places and accept the same assumptions. Models in one study tended to rate their own output higher ([Panickssery et al., 2024](sources.md#panickssery-et-al-2024)), and models in another struggled to correct reasoning errors without outside feedback ([Huang et al., 2023](sources.md#huang-et-al-2023)). A different model family makes different mistakes, and a brief that leaves out the author's opinion lets the reviewer form its own. That matches my experience. I haven't yet measured how much more Ystack's own setup catches.
 
 A same-model check is still fine for small, low-stakes changes. `red-pen` does that, and it hands anything large or risky to `council`.
 

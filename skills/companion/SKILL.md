@@ -13,7 +13,7 @@ It starts only when the user asks for it in a project. Follow [enabling the work
 
 The board is `.ystack/companion.md` and the timeline is `.ystack/timeline-companion.md`, in the project folder. For a git worktree, that is the main worktree, the first entry of `git worktree list`, so every worktree shares them. Their format is in [the board reference](references/board.md). Read it before your first edit in a session.
 
-Both files are private working memory. Add `.ystack/` to `.git/info/exclude`, set both to mode `600`, and never commit, push, paste, or upload them. Quote only what a task needs into a helper's brief.
+Both files are private working memory. Run [`scripts/companion-board.py --setup`](scripts/companion-board.py) from the repository when the files need setup. It prints their directory. Never commit, push, paste, or upload them. Quote only what a task needs into a helper's brief.
 
 ## Members and helpers
 

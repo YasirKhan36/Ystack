@@ -6,7 +6,7 @@ I spent months working through mine. I tried different frameworks and skill coll
 
 I'm not publishing it to solve every issue you run into. Everyone's work is a little different. This is my solution to the problems I ran into, and I hope some of it is useful to you.
 
-It's 16 skills built around one loop: decide what to build, build it, prove it works, get it reviewed by someone who didn't write it, ship it, and keep going across sessions. Each skill does one job in that loop as concrete steps, and ends with something you can check yourself. That last part matters more than it sounds. Models are poor at finding their own mistakes by rereading their work, but good at fixing them once a test or a command shows them what's wrong ([Kamoi et al., 2024](https://arxiv.org/abs/2406.01297)).
+It's 16 skills built around one loop: decide what to build, build it, prove it works, get it reviewed by someone who didn't write it, ship it, and keep going across sessions. Each skill does one job in that loop as concrete steps, and ends with something you can check yourself. That last part matters more than it sounds. Studies of self-correction found that models struggle to catch mistakes by rereading their work and can improve when they get reliable feedback from a test or command ([Kamoi et al., 2024](docs/sources.md#kamoi-et-al-2024)).
 
 I run it in T3 Code with Claude Opus and GPT Sol reviewing each other, because those are the subscriptions I have. The models, the number of reviewers, and the harness are all settings, so yours can be different.
 
@@ -146,7 +146,7 @@ Nothing runs in the background. Agents just read files:
 - **`skills/<name>/SKILL.md`** loads only when a request matches the skill. Until then, the harness sees just its name and one-line description.
 - **`shared/runtime.md`** loads when a skill starts another agent, handles a PR, or needs a harness tool. It's written once and linked from each skill that needs it.
 
-Models don't reliably do the same thing twice, so the split between code and instructions is deliberate. Anything that has to happen the same way every time is a script: installing, watching a PR, validating the skills. Anything that needs judgment, like what to test or whether a finding is real, is left to the model. The skill spells out the steps it must not skip and leaves the rest open. When a model keeps getting a step wrong, that step becomes code. Anthropic's [skill-writing guidance](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices) calls this matching the degrees of freedom to how fragile the task is.
+Models don't reliably do the same thing twice, so the split between code and instructions is deliberate. Anything that has to happen the same way every time is a script: installing, watching a PR, validating the skills. Anything that needs judgment, like what to test or whether a finding is real, is left to the model. The skill spells out the steps it must not skip and leaves the rest open. When a model keeps getting a step wrong, that step becomes code. Anthropic's [skill-writing guidance](docs/sources.md#anthropic-skill-authoring) calls this matching the degrees of freedom to how fragile the task is. Its [guide to building agents](docs/sources.md#anthropic-agent-design) makes a similar distinction between fixed workflows and decisions the model makes. The evidence behind these design claims is in [Sources](docs/sources.md).
 
 <details>
 <summary>Where each harness finds the skills</summary>
@@ -164,7 +164,7 @@ T3 Code is the primary harness because it runs Claude and Codex threads side by 
 
 ## Council and companion
 
-Most of Ystack makes one agent more careful. These two calls do something a single agent can't: they put the work in front of a context that didn't produce it. A model judging its own output tends to rate it higher than other output ([Panickssery et al., 2024](https://arxiv.org/abs/2404.13076)), and it rarely catches its own reasoning errors without outside feedback ([Huang et al., 2023](https://arxiv.org/abs/2310.01798)). Long sessions have a problem of their own: models make poor use of what sits in the middle of a long context ([Liu et al., 2023](https://arxiv.org/abs/2307.03172)), and get worse as the input grows ([Chroma, 2025](https://www.trychroma.com/research/context-rot)). `council` answers the first problem, and `companion` the second.
+Most of Ystack makes one agent more careful. These two calls do something a single agent can't: they put the work in front of a context that didn't produce it. Models in one study tended to rate their own output higher than comparable output from others ([Panickssery et al., 2024](docs/sources.md#panickssery-et-al-2024)), and models in another struggled to correct reasoning errors without outside feedback ([Huang et al., 2023](docs/sources.md#huang-et-al-2023)). Long sessions have a problem of their own: models can miss information in the middle of a long context ([Liu et al., 2023](docs/sources.md#liu-et-al-2023)), and can do worse as the input grows ([Chroma, 2025](docs/sources.md#chroma-2025)). Those findings inform `council`'s fresh reviews and `companion`'s short board.
 
 | | `council` | `companion` |
 |---|---|---|
@@ -184,12 +184,12 @@ They work together. A `companion` role asks another role for review, and when no
 
 Most of what a coding agent produces is code, but plenty of what ships is prose: PR descriptions, READMEs, release notes, the email explaining why the deadline moved. These two skills are the only ones here that aren't about code. If I had to cut Ystack down to a few skills, these two would stay.
 
-**[`human`](skills/human/SKILL.md) fixes the shape of the writing, not just the surface.** Most "humanizers" swap out em dashes and the word "delve," but that isn't where machine writing gives itself away. A study comparing human and model writing found the giveaway is in the structure, so `human` works on structure. It stops the piece from spelling out its own moral, names the actual book, person, or number instead of a vague reference, and ends on something concrete. It can write a draft from scratch, rewrite one, or just list what gives the draft away.
+**[`human`](skills/human/SKILL.md) fixes the shape of the writing, not just the surface.** Most "humanizers" swap out em dashes and the word "delve," but that isn't where machine writing gives itself away. StoryScope found differences in how people and models structure fiction. That is where `human` starts when it edits a draft. It stops the piece from spelling out its own moral, names the actual book, person, or number instead of a vague reference, and ends on something concrete. It can write a draft from scratch, rewrite one, or just list what gives the draft away.
 
 <details>
 <summary>What the study found</summary>
 
-The [StoryScope study](https://arxiv.org/abs/2604.03136), from the University of Maryland and Google DeepMind, compared human and model writing on the same prompts. A classifier that ignored word choice entirely and looked only at structure (how a piece states its point, names feelings, refers to the world, and ends) told human writing from model writing with a 93% F1 score, and scrubbing the obvious tells barely moved it.
+The [StoryScope study](docs/sources.md#storyscope), from the University of Maryland and Google DeepMind, compared human and model writing on the same prompts. On that fiction corpus, a classifier using narrative structure distinguished human and model stories with a 93.2% macro-F1 score.
 
 </details>
 
@@ -206,7 +206,7 @@ It shows up everywhere text gets handed to someone:
 <details>
 <summary>How <code>cold-read</code> checks a draft</summary>
 
-The skill reads the passage as its actual audience would: who they are, what they already know, and what question they came with. It writes down the takeaway they'd form, finds the wording or placement that causes a wrong one, and makes the smallest fix that keeps your voice and facts. Because the author can't read their own text cold, it then gives the finished text to a separate agent that sees only what the real reader sees, with none of your intent or notes. Where that agent's reading differs from what you meant, the text gets another fix. The approach comes from linguistics, specifically Grice's work on implicature and Roberts's on the question a reader brings to a text.
+The skill reads the passage as its actual audience would: who they are, what they already know, and what question they came with. It writes down the takeaway they'd form, finds the wording or placement that causes a wrong one, and makes the smallest fix that keeps your voice and facts. Because the author can't read their own text cold, it then gives the finished text to a separate agent that sees only what the real reader sees, with none of your intent or notes. Where that agent's reading differs from what you meant, the text gets another fix. The approach comes from linguistics, specifically [Grice's work on implicature](docs/sources.md#grice-1975) and [Roberts's work on questions under discussion](docs/sources.md#roberts-2012).
 
 </details>
 
@@ -238,35 +238,10 @@ Ystack is my setup. Fork it and make it yours. Every skill is a Markdown file, s
 
 ## Installing and checks
 
-### Installer options
-
-```sh
-python3 tools/install.py [--profile lean|full] [--apply] [--disable-overlapping-plugins]
-python3 tools/install.py --rollback <record>
-```
-
-- **Preview first.** Without `--apply`, the installer prints every link and config file it would change and touches nothing.
-- **Apply.** `--apply` links each selected skill folder into the skills folder of every harness it finds. It also adds a short, clearly marked pointer to `POLICY.md` in their global instructions. Every changed file is backed up under `backups/<time>/`.
-- **Roll back.** `--rollback <record>` restores the state from before that install. It stops without changing anything if an installed file was edited since.
-- **Switch profiles** by running again with the other profile. Links for skills outside the new profile are removed. `full` is the default.
-- **Using other plugins?** If Superpowers or Matt Pocock's plugins are installed too, you'll load two copies of the same skill. Preview `--disable-overlapping-plugins` and apply it to turn their entries off in Codex and Claude Code.
-- **Just one skill.** Every skill folder works on its own. Use `cp -RL` so the shared runtime link comes along:
-
-  ```sh
-  cp -RL skills/receipts ~/.agents/skills/   # ~/.claude/skills/ for Claude Code
-  ```
-
-  Workflows that link to other skills, such as `full-stop`, need the whole checkout.
-
-### Checks
-
-| Command | What it proves |
-|---|---|
-| `python3 tools/validate.py` | Frontmatter, Codex metadata, links, symlinks, script syntax, and profiles are all consistent, and the README mentions every skill. Add `--installed` to check a live install. |
-| `python3 tools/test_install.py` | Repeat installs, profile switches, rollback, and plugin changes behave correctly in a throwaway home folder. |
-| `python3 tools/eval_routing.py claude --single` | A model that sees only the skill descriptions picks the expected skill for each case in `tools/routing-cases.json`. Use `codex <binary>` to test GPT. This one makes model calls. |
-
-CI runs the first two checks on Linux and macOS for every PR and push to `main`. It makes no model calls.
+Preview with `python3 tools/install.py`, then rerun with `--apply`.
+To roll back, run `python3 tools/install.py --rollback <record>` with the printed record.
+Run `python3 tools/validate.py` and `python3 tools/test_install.py`.
+See [Installing and checks](docs/install.md) for profiles, plugin options, and what each check covers.
 
 ## Questions
 
@@ -306,7 +281,7 @@ Ystack began from Superpowers, Matt Pocock's skills, and TStack, which overlap a
 - **[Matt Pocock](https://github.com/mattpocock)** for [his skills](https://github.com/mattpocock/skills). Ystack's design interviews, debugging feedback loop, and plan handoffs come from his.
 - **[Theo Browne](https://github.com/t3dotgg)** for [TStack](https://github.com/t3dotgg/tstack) and [T3 Code](https://github.com/pingdotgg/t3code). `council`, `full-send`, `full-stop`, `takeover`, and `babysit` began as TStack's.
 - **[Lauren Tan](https://github.com/poteto)** for [pstack](https://github.com/cursor/plugins/tree/main/pstack). Every skill here was rewritten in its format: one job per skill, concrete steps, and a line that defines when the work is done. Its README showed me how to write about a personal setup.
-- **The StoryScope authors** (Russell, Rajendhran, Pham, Iyyer, and Wieting) for showing that machine writing gives itself away in its structure, not its word choice. `human` is built on that finding.
+- **The StoryScope authors** (Russell, Rajendhran, Pham, Iyyer, and Wieting) for showing how much narrative structure can reveal about the authorship of fiction. `human` draws on that finding.
 
 Ystack is MIT licensed, as are all three collections it draws on. Their licenses are in [`licenses/`](licenses/). [Curation](docs/curation.md) shows which upstream skill became which Ystack skill.
 

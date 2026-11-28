@@ -10,6 +10,8 @@ An explicit full-send or full-stop request authorizes committing, pushing, and r
 4. Rebase onto the latest default branch or the existing PR's intended base. Open or update the PR, ready for review unless the user asked for a draft. Follow the title conventions of recently merged PRs, and make the title say why the change matters. Start the description with the problem, then the fix, then a short line with the proof. Attach useful screenshots when you can upload them. Add attribution only if the user's rules ask for it. Check the title, description, and attachments for secrets and private details before submitting.
 5. Watch with [babysit](../../babysit/SKILL.md). Fix real findings and CI failures. Prove fixes before pushing. Renew proof and review for behavior changes, including conflict fixes.
 
+Before every push, including a rebase or review fix, run [`scripts/check-attribution.py <base>`](../scripts/check-attribution.py) from the branch you will push. Pass the fetched PR base ref. Follow `POLICY.md` and any project override in `AGENTS.md` or `CLAUDE.md`. If the project overrides attribution, pass `--attribution none` or `--attribution allow` as its rules require. Resolve any findings before pushing.
+
 The user invoked this because they are not watching, and nobody will prompt you again. Stay active from step 1 to the finish. If you end your turn while checks or bots are pending, the work stops. Wait with the `babysit` watcher so a PR change wakes you, and unwatch before you stop early. Automated reviews that only ask for "human review" can be dismissed with a written reason when your proof covers the change.
 
 ## Readiness gate

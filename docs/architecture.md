@@ -31,23 +31,8 @@ Rules that apply to many skills live once, in `POLICY.md` or `shared/runtime.md`
 
 The installer writes the Codex and Claude Code pointers, plus pointers for other harnesses whose config directories exist. It keeps the older `~/.codex/skills/human` link when `human` is selected. Cursor users can add a user rule pointing at `POLICY.md`. In VS Code, use the workspace or user skill location supported by your Copilot version.
 
-`--profile lean` installs the `lean` list in [profiles.json](../profiles.json). `--profile full` installs every skill and is the default. Changing profiles removes this checkout's standard discovery links for skills that no longer belong in the selected profile. Run without `--apply` to see the links and config files it plans to change.
-
-`--disable-overlapping-plugins` lets the installer disable Superpowers and Matt Pocock plugin entries in Codex and Claude Code. Every applied change is backed up to `backups/<time>/`. Restore the previous state with `python3 tools/install.py --rollback <journal>` from the printed journal path. If an installed file has been edited since the change, rollback stops before restoring anything.
+See [Installing and checks](install.md) for profiles, backups, rollback, and copying one skill.
 
 ## Records
 
 [Curation](curation.md) records where every skill came from, the upstream commit each collection was compared against, and why each upstream skill was kept, merged, or dropped.
-
-## Checks
-
-| Command | What it proves |
-|---|---|
-| `python3 tools/validate.py` | Checks frontmatter, Codex metadata, relative file links, symlinks, script syntax, and profiles, and warns about any skill the README never mentions. Add `--installed --profile lean` to verify a lean install or `--installed` for full. |
-| `python3 tools/test_install.py` | Exercises repeat installs, lean/full transitions, rollback, and opt-in plugin changes in a temporary home folder. |
-| CI ([`.github/workflows/checks.yml`](../.github/workflows/checks.yml)) | Runs the two checks above on Linux and macOS for every pull request and every push to `main`. It makes no model calls. |
-| `python3 tools/eval_routing.py claude --single` | A model shown only the skill descriptions picks the expected skill (or none) for each request in `tools/routing-cases.json`. Use `codex <binary>` instead of `claude` to test a GPT model. Costs model calls. |
-
-## Using Ystack without the installer
-
-Copy the whole folder for a skill with its own instructions and references, such as `receipts`. When a skill points to the shared runtime, copy with `cp -RL` to include that file. Workflows that link to sibling skills need those folders at the linked paths. The full checkout keeps the folder structure in place. [Quickstart](../README.md#quick-start)

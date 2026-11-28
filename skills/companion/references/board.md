@@ -41,7 +41,7 @@ Keep the board lean. It holds only what is true and relevant now. Delete superse
 
 ## Timeline: `.ystack/timeline-companion.md`
 
-Append-only, one line per entry. Never edit or remove earlier lines. A correction is a new entry that refers to the earlier one. Take every timestamp from `date '+%Y-%m-%d %H:%M'` when you write it.
+Append-only, one line per entry. Never edit or remove earlier lines. A correction is a new entry that refers to the earlier one. Get each timestamp from [`scripts/companion-board.py`](../scripts/companion-board.py) when you write the entry. Use the time part alone for board fields that show only hours and minutes.
 
 ```markdown
 - 2026-11-16 18:40 · [roads] · <thread id> · roads/curves @ <sha> · did … · next …

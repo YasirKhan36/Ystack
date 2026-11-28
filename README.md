@@ -46,7 +46,7 @@ Set up Ystack (https://github.com/YasirKhan36/Ystack) for me. Ask before anythin
 
 Skills load at the start of a session, so open a new one when it's done.
 
-**Jump to:** [the loop](#the-loop) · [calls and reflexes](#calls-and-reflexes) · [your rules](#your-rules) · [writing skills](#two-writing-skills) · [combinations](#combinations-i-reach-for) · [quick start](#quick-start) · [make it yours](#make-it-yours) · [credit](#credit)
+**Jump to:** [the loop](#the-loop) · [calls and reflexes](#calls-and-reflexes) · [your rules](#your-rules) · [how it works](#how-it-works) · [writing skills](#two-writing-skills) · [combinations](#combinations-i-reach-for) · [what isn't here](#what-isnt-here) · [make it yours](#make-it-yours) · [credit](#credit)
 
 ## The loop
 
@@ -92,7 +92,7 @@ humanize this cover letter.
 | [`human`](skills/human/SKILL.md) | A draft restructured so it no longer reads like a model wrote it, based on the StoryScope study (University of Maryland and Google DeepMind) | ✓ |
 | [`cold-read`](skills/cold-read/SKILL.md) | Text that leaves its reader with the right takeaway, checked by a fresh agent that sees only what the reader sees: PR descriptions, status updates, reports, docs, and résumés | ✓ |
 
-`full-stop` and `full-send` need a GitHub remote and a reviewer they can reach. The cross-model calls need both model families signed in. See [Questions](#questions) if you only have one.
+`full-stop` and `full-send` need a GitHub remote and a reviewer they can reach. The default reviewers are Claude Opus and GPT Sol. If you only have one of them, see [Questions](#questions).
 
 ### Reflexes
 
@@ -136,6 +136,23 @@ Preferences don't belong in skills. Whether commits mention a model, how branche
 | Cold reader for `cold-read` | GPT Luna |
 
 A project's `AGENTS.md` or `CLAUDE.md` overrides any of these for that project.
+
+## How it works
+
+Nothing runs in the background. Agents just read files:
+
+- **`POLICY.md`** loads every session, through a short pointer the installer adds to each harness's global instructions. It holds your rules and your reviewers.
+- **`skills/<name>/SKILL.md`** loads only when a request matches the skill. Until then, the harness sees just its name and one-line description.
+- **`shared/runtime.md`** loads when a skill starts another agent, handles a PR, or needs a harness tool. It's written once and linked from each skill that needs it.
+
+| Harness | Skills folder | How a second agent starts |
+|---|---|---|
+| T3 Code | its provider's folder | `delegate_task`, on either provider |
+| Claude Code | `~/.claude/skills` | Agent tool, or `codex exec` |
+| Codex | `~/.agents/skills` | subagents, or `claude -p` |
+| Cursor, Gemini CLI, OpenCode, Copilot CLI, Pi | `~/.agents/skills` | subagents, or either CLI |
+
+T3 Code is the primary harness because it runs Claude and Codex threads side by side. The rest of the repo is support: `tools/` has the installer, validator, tests, and routing eval, `docs/` explains the bigger skills and where everything came from, and `profiles.json` lists the lean set. [Architecture](docs/architecture.md) has the details.
 
 ## Two writing skills
 
@@ -198,7 +215,7 @@ This uses a lot of tokens, more with every thread you add. The threads also some
 These are the other sequences I use most:
 
 - **`hash-out` → `game-plan` → `companion`.** Get grilled on a design until the decisions are settled, turn it into a plan with a check for each step, then split the plan into roles across threads. The plan is what keeps two models building the same thing.
-- **`repro` + `build`.** Make the bug fail on command, keep that failure as a test, then fix it. The proof of the fix is the reproduction you started with.
+- **`repro`, then `build` test-first.** Make the bug fail on command, keep that failure as a test, then fix it. The proof of the fix is the reproduction you started with.
 - **`full-stop` with a `council` loop.** Get the branch to a reviewed, green PR, with one reviewer going over the diff in rounds until it approves the final version. I do the merge myself.
 - **`council` before anything hard to reverse.** Migrations, auth, deletes. I'd rather have two reviewers disagree in a comment than find out in production.
 - **`takeover` on an abandoned PR.** Rebase it onto today's `main`, check whether it still makes sense, and finish it with the original author's name still on it.
@@ -225,29 +242,8 @@ Ystack is my setup. Fork it and make it yours. Every skill is a Markdown file, s
 - **Swap the models.** The reviewer roster is a table in [`POLICY.md`](POLICY.md). Add Gemini, drop to a single reviewer, or change the effort level. `council` runs one reviewer per row. The delivery review that `full-stop` and `full-send` require, and the cold reader for `cold-read`, are set there too. [Reviewer setup](docs/reviewers.md) shows the edits.
 - **Change the lean set.** Edit the `lean` list in [`profiles.json`](profiles.json) and apply the lean profile again.
 - **Fix a step that's wrong for your repo.** Skills are plain Markdown. Edit the one that misbehaves and run `python3 tools/validate.py`. [Writing skills](docs/writing-skills.md) explains the shape the skills follow.
-- **Set your rules** for attribution, branch names, commits, and review phrases in the Your rules section of [`POLICY.md`](POLICY.md#your-rules). Override them for one repo in its `AGENTS.md` or `CLAUDE.md`.
+- **Set your rules** for attribution, branch names, and commits in the Your rules section of [`POLICY.md`](POLICY.md#your-rules). Override them for one repo in its `AGENTS.md` or `CLAUDE.md`.
 - **Take in upstream changes** by merging `main` into your fork and applying your profile again.
-
-## How it works
-
-Nothing runs in the background. Agents read three kinds of file.
-
-| Layer | File | When it's read |
-|---|---|---|
-| Policy | [`POLICY.md`](POLICY.md) | Every session, through a pointer in each harness's global instructions. It holds your rules, the reviewer roster, the delivery review, and what each workflow permits. |
-| Skill | `skills/<name>/SKILL.md` | When a request matches the skill's description or names it. Harnesses load only each skill's name and description at the start of a session. The rest of the file is read only when the skill is used. |
-| Runtime | [`shared/runtime.md`](shared/runtime.md) | When a skill delegates, handles PRs, or uses harness tools. It covers how to start another agent, how to wait for it, and what to do when a tool is missing, for each harness. |
-
-Rules that many skills share are written once, in the policy or the runtime, not copied into each skill. Each skill that needs the runtime links to it through `references/ystack-runtime.md`, which points at the one shared copy.
-
-| Harness | Skills folder | How a second agent starts |
-|---|---|---|
-| T3 Code (primary) | its provider's folder | `delegate_task`, on either provider |
-| Claude Code | `~/.claude/skills` | Agent tool, plus `codex exec` for GPT Sol |
-| Codex | `~/.agents/skills` | native subagents, plus `claude -p` for Claude Opus |
-| Cursor, Gemini CLI, OpenCode, Copilot CLI, Pi | `~/.agents/skills` | native subagents, or either CLI |
-
-T3 Code is the primary harness because it runs Claude and Codex threads side by side and can hand work from one to the other. [Architecture](docs/architecture.md) has the full table, including each harness's instruction file.
 
 ## Installing in detail
 
@@ -278,20 +274,6 @@ python3 tools/install.py --rollback <record>
 | `python3 tools/eval_routing.py claude --single` | A model that sees only the skill descriptions picks the expected skill for each case in `tools/routing-cases.json`. Use `codex <binary>` to test GPT. This one makes model calls. |
 
 CI runs the first two checks on Linux and macOS for every PR and push to `main`. It makes no model calls.
-
-## What's in the repo
-
-```
-POLICY.md            what every session loads: your rules, reviewers, delivery review, permissions
-skills/<name>/       one folder per skill: SKILL.md, agents/openai.yaml for Codex, references/
-shared/runtime.md    delegation, waiting, PR linking, and fallbacks for each harness
-profiles.json        the lean set
-tools/               installer, validator, installer tests, routing eval
-docs/                how shipping, reviews, and companion work; curation; architecture; reviewers; writing skills
-LICENSE              MIT, for everything written here
-NOTICE               what's adapted from upstream, and under which license
-licenses/            the upstream MIT licenses
-```
 
 ## Questions
 

@@ -9,7 +9,7 @@ This guide fixes the shape first and the surface second.
 ## Two ways it gets used
 
 1. **Write from scratch.** The user asks for a draft ("write a LinkedIn post about my first month freelancing"). Write the piece with the principles below built in from the first draft. Don't write an AI-shaped draft and then patch it.
-2. **Rewrite.** The user gives you text to improve. Go sentence by sentence and mark each one that breaks a principle below or the surface pass, with the reason. Wording that's merely different from how you'd say it is not a reason to change a sentence. Change only the marked sentences, and leave every other sentence exactly as written. If nothing is marked, return the text unchanged and say so. Keep the author's register: casual stays casual, and slang, lowercase, and asides stay unless the user asks otherwise. Every claim and contrast in the original survives the edit. Keep the author's meaning, facts, and voice. Rebuild the whole piece only when the user asks to start over, or when the marks show the structure itself is broken. When you changed fewer than half the sentences, don't reprint the text. Reply with each change as a pair: the original sentence, the new one, and the reason. If nothing needed changing, say so in one line. When you changed more, give the full text and list each change with its reason.
+2. **Rewrite.** The user gives you text to improve. Go sentence by sentence and mark each one that breaks a principle below or the surface pass, with the reason. Wording that's merely different from how you'd say it is not a reason to change a sentence. Change only the marked sentences, and leave every other sentence exactly as written. If nothing is marked, return the text unchanged and say so. Keep the author's register: casual stays casual, and slang, lowercase, and asides stay unless the user asks otherwise. Every claim and contrast in the original survives the edit. Keep the author's meaning, facts, and voice. Rebuild the whole piece only when the user asks to start over, or when the marks show the structure itself is broken. Follow the reply format in [`SKILL.md`](../SKILL.md): before/after/reason pairs for light edits, full text plus the change list for substantial rewrites, and one line when nothing needed changing.
 
 If the user says "audit" or "what's wrong with this," list the structural problems you found with the line each one appears in, and only rewrite if they ask.
 
@@ -55,7 +55,7 @@ Don't open with setup. Start at the interesting moment and backfill only what's 
 ### 8. Build tension that actually peaks
 Claude in particular had the flattest event escalation of any model studied: tension rarely climbs to a real high point before it resolves. Claude also had the most uniform narrative voice, the most reverent attitude toward the material, and a habit of adding epilogues.
 
-Since you are likely running as Claude, watch for this in your own drafts. Make the stakes rise. Put the biggest moment near the end, not spread evenly. Vary sentence length and energy so the voice isn't one steady hum. Cut the epilogue or wrap-up paragraph after the real ending.
+If you are Claude, watch for this in your own drafts. Make the stakes rise. Put the biggest moment near the end, not spread evenly. Vary sentence length and energy so the voice isn't one steady hum. Cut the epilogue or wrap-up paragraph after the real ending.
 
 ### 9. Pick the less obvious version
 AI stories clustered together in the same narrow region of possibilities, while human stories were spread out. Given the same prompt, the human version was usually the most unusual of the set, far above chance.
@@ -79,7 +79,7 @@ After the structure is right, do a quick surface cleanup, because readers do not
 If a voice profile, writing samples, or style rules from the user are available, they override these defaults. Match how the person actually writes.
 
 ## Output
-Deliver the finished writing and stop. Don't preface it, don't explain the principles, and don't list your changes unless the user asks what changed or asked for an audit. If they ask, give the two or three biggest structural changes in one line each.
+When drafting from scratch, deliver the finished writing and stop. Don't preface it or explain the principles; if the user asks what changed, give the two or three biggest structural changes in one line each. For rewrites and audits, follow the reply format in [`SKILL.md`](../SKILL.md).
 
 ## Example
 
@@ -89,6 +89,6 @@ Every fact in the "After" is already in the "Before". The rewrite changes the sh
 > When I quit my job to freelance three weeks ago, my heart pounded and my palms were slick with sweat. The first month has been a whirlwind of challenges and growth: one client so far, $640 in invoices, and a backup plan I keep in Notion just in case. Then my client referred her sister, which was a huge milestone. Some days I still don't know if this will work, and that's okay. I learned that success isn't about having all the answers, it's about embracing the journey. In the end, I realized that taking the leap was worth it.
 
 **After:**
-> Three weeks ago I quit my job to freelance, and I was scared. One client so far. $640 in invoices. A backup plan sitting in Notion, just in case. Then my client referred her sister, and for the first time it felt like this might hold. Some days I still don't know if it will. It's been worth it anyway.
+> Three weeks ago I quit my job to freelance, and I was scared. So far I have one client, $640 in invoices, and a backup plan sitting in Notion just in case. Then my client referred her sister, and for the first time it felt like this might hold. Some days I still don't know if it will. It's been worth it anyway.
 
 What moved: the feeling is named instead of shown through sweaty palms, the facts buried in "challenges and growth" lead, the moral ("embracing the journey") is gone, and the ending keeps the writer's own doubt beside their own verdict instead of a closing bow. Nothing was added that the writer didn't say.

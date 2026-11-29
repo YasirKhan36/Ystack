@@ -79,14 +79,31 @@ owns() {
 }
 
 mkdir -p "$base"
-# Serialize slot selection so a concurrent plan cannot claim the destination
-# between checking it and moving a legacy workspace there.
+# Serialize slot selection with bounded retries and safe stale-lock recovery
+# (only when the recorded owner PID is provably dead).
 lock="$base/.resolve-lock"
-if ! mkdir "$lock"; then
+acquired=false
+for _ in $(seq 1 30); do
+  if mkdir "$lock" 2>/dev/null; then
+    printf '%s\n' "$$" > "$lock/pid"
+    acquired=true
+    break
+  fi
+  if [ -f "$lock/pid" ]; then
+    owner=$(cat "$lock/pid" 2>/dev/null || true)
+    if [[ "$owner" =~ ^[0-9]+$ ]] && ! kill -0 "$owner" 2>/dev/null; then
+      rm -f "$lock/pid"
+      rmdir "$lock" 2>/dev/null || true
+      continue
+    fi
+  fi
+  sleep 0.1
+done
+if [ "$acquired" != true ]; then
   echo "could not lock workspace selection at $lock; retry after the other resolver exits" >&2
   exit 1
 fi
-trap 'rmdir "$lock"' EXIT
+trap 'rm -f "$lock/pid"; rmdir "$lock" 2>/dev/null || true' EXIT
 trap 'exit 1' HUP INT TERM
 
 dir=$(marked_workspace "$base")

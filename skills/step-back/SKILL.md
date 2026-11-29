@@ -42,12 +42,12 @@ Check the current state, the files and the running behavior, against the goal. F
 
 Freeze the current work with council's [snapshot helper](../council/scripts/review-snapshot.py), naming any uncommitted paths. Start one reviewer in a fresh context: the first row of the Reviewers roster in `POLICY.md` on a different model from you, through the runtime rules' read-only route. If that model can't run, report it as missing. Only when every row is on your model, use a fresh-context agent on your model and report the read as same-model. Give the reviewer the user's messages verbatim, the project goals, and the snapshot, and tell it to read only the snapshot. Do not give it your narrative, your audit, or your opinion of the work. Ask it for the largest gaps between what the user wants and what exists, what it would undo, and one approach unlike the current one.
 
-Check each of its findings against the files and record your disposition, agreed or disputed, with the evidence. Report every finding, including the ones you dispute, and say which of yours it contradicted.
+Check each of its findings against the files and record your disposition, agreed or disputed, with the evidence. Report every finding, including the ones you dispute, and say which of yours it contradicted. Once the reviewer has finished and you have checked its findings, remove the temporary snapshot with `review-snapshot.py --cleanup <snapshot-root>` unless the user asked to keep it.
 
 ## 5. Report
 
 Lead with the single most important gap. Then list the problems most consequential first, each with its evidence and the cost of fixing it, including work that would be thrown away. Give the alternatives with their trade-offs, your recommendation, and what you would change in how you work. Do not soften a problem because you caused it.
 
-Then ask, in one batch with your recommendation for each, about the changes that reverse the user's own decisions or throw away work they approved. Those are theirs to choose. List the reversible, in-scope fixes you will make, and make them after reporting unless the user stops you.
+End the turn after the report so the user can steer before anything changes. Ask, in one batch with your recommendation for each, about changes that reverse the user's own decisions or throw away work they approved, and list the reversible, in-scope fixes you are ready to make once they confirm (carry out reversible fixes only if the user already authorized fixing in the same request).
 
 **Reply:** the goal as rebuilt, the top gap, the ranked problems with evidence, what you would undo, the alternatives, every finding from the fresh reader with your disposition and which of yours it contradicted, and your recommendation.

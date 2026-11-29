@@ -1,17 +1,30 @@
 #!/usr/bin/env bash
 # Find which test creates unwanted files/state.
-# Usage: ./find-polluter.sh <file_or_dir_to_check> <test_pattern>
-# Example: ./find-polluter.sh '.git' 'src/**/*.test.ts'
+# Usage: ./find-polluter.sh <file_or_dir_to_check> <test_pattern> [-- <runner> [args...]]
+# Examples:
+#   ./find-polluter.sh '.git' 'src/**/*.test.ts'
+#   ./find-polluter.sh '.git' 'tests/**/test_*.py' -- pytest
 
 set -eo pipefail
 
-if [ $# -ne 2 ]; then
-  echo "Usage: $0 <file_to_check> <test_pattern>" >&2
+if [ $# -lt 2 ]; then
+  echo "Usage: $0 <file_to_check> <test_pattern> [-- <runner> [args...]]" >&2
   exit 2
 fi
 
 POLLUTION_CHECK="$1"
 TEST_PATTERN="${2#./}"
+shift 2
+
+RUNNER=(npm test --)
+if [ $# -gt 0 ]; then
+  if [ "$1" != "--" ] || [ $# -lt 2 ]; then
+    echo "Usage: $0 <file_to_check> <test_pattern> [-- <runner> [args...]]" >&2
+    exit 2
+  fi
+  shift
+  RUNNER=("$@")
+fi
 
 pollution_exists() {
   [ -e "$POLLUTION_CHECK" ] || [ -L "$POLLUTION_CHECK" ]
@@ -34,7 +47,7 @@ fi
 while IFS= read -r -d '' TEST_FILE; do
   printf 'Testing: %s\n' "$TEST_FILE"
   rc=0
-  npm test -- "$TEST_FILE" || rc=$?
+  "${RUNNER[@]}" "$TEST_FILE" || rc=$?
   if pollution_exists; then
     printf 'FOUND POLLUTER: %s created %s\n' "$TEST_FILE" "$POLLUTION_CHECK"
     ls -ld -- "$POLLUTION_CHECK"

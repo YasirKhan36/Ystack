@@ -7,6 +7,7 @@ Ystack needs Git and Python 3.11 or later. See [how each harness finds the skill
 ```sh
 python3 tools/install.py [--profile lean|full] [--harness NAME] [--apply]
                          [--replace-existing-skills] [--disable-overlapping-plugins]
+python3 tools/install.py --uninstall [--harness NAME] [--apply]
 python3 tools/install.py --rollback <record>
 python3 tools/install.py --help
 ```
@@ -15,6 +16,7 @@ python3 tools/install.py --help
 - **Choose harnesses.** The installer detects harnesses by their existing configuration folders. Pass `--harness codex` or `--harness claude` to choose explicitly, or repeat `--harness` to select several. Run `--help` for the names. Use the same selection when previewing, applying, and validating. Some harnesses share a skills folder.
 - **Apply.** `--apply` creates links in the selected skill locations and adds a marked `POLICY.md` pointer to the selected harnesses' global instructions where supported. Existing personal skills with matching names are skipped. To replace one or more of the conflicts shown in preview, opt in with `--replace-existing-skills`. Originals are backed up under `backups/<time>/`.
 - **Roll back.** `--rollback <record>` restores the state from before that install. It stops without changing anything if an installed file was edited since.
+- **Uninstall.** `--uninstall` previews removing only this checkout's skill links and its managed `POLICY.md` block while preserving any other edits you made to global instruction files (it refuses if the managed block itself was edited, and leaves plugin configs untouched). Pass `--uninstall --apply` to run it.
 - **Switch profiles** by running again with the other profile. Links for skills outside the new profile are removed. `full` is the default. The lean set is listed in [profiles.json](../profiles.json).
 - **Using other plugins?** If Superpowers or Matt Pocock's plugins are installed too, you'll load two copies of the same skill. Preview `--disable-overlapping-plugins` and apply it to turn off existing entries in the selected Codex and Claude Code configs. The installer parses every proposed config before writing and rolls back the install if a write fails.
 
@@ -30,7 +32,7 @@ if [ ! -e "$skill_root/receipts" ] && [ ! -L "$skill_root/receipts" ]; then
 fi
 ```
 
-Workflows that link to other skills, such as `full-stop`, need the whole checkout.
+Workflows that link to other skills or shared scripts, such as `full-stop`, `full-send`, `step-back`, and `takeover`, need the whole checkout.
 
 ## Checks
 

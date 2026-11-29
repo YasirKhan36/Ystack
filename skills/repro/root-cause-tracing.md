@@ -10,4 +10,4 @@ A bug often shows up deep in the call stack, far from where the bad value starte
 
 When you can't trace by reading, log right before the dangerous operation, not after it fails. Include the value, `process.cwd()`, the relevant environment, and `new Error().stack`. In tests, use `console.error`, because the logger may be suppressed. Run and filter: `npm test 2>&1 | grep 'DEBUG git init'`.
 
-When something appears during a test run and you don't know which test causes it, bisect with `bash ./find-polluter.sh '<artifact>' '<test glob>'` from this folder. It runs the tests one at a time and stops at the first one that leaves the artifact behind.
+When something appears during a test run and you don't know which test causes it, bisect with `bash ./find-polluter.sh '<artifact>' '<test glob>'` from this folder. It runs the tests one at a time (using `npm test --` by default) and stops at the first one that leaves the artifact behind. For another test runner, append `-- <runner> [args...]` (for example, `bash ./find-polluter.sh '.git' 'tests/**/test_*.py' -- pytest`).

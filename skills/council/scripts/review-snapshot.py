@@ -5,6 +5,7 @@ import argparse
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import tempfile
 
@@ -13,30 +14,79 @@ def git(*args, cwd=None, env=None):
     return subprocess.check_output(["git", *args], cwd=cwd, env=env)
 
 
+def _read_exact(stream, size):
+    chunks = []
+    remaining = size
+    while remaining > 0:
+        chunk = stream.read(min(remaining, 65536))
+        if not chunk:
+            raise ValueError("Unexpected EOF from git cat-file --batch")
+        chunks.append(chunk)
+        remaining -= len(chunk)
+    return b"".join(chunks)
+
+
+def _stream_exact(stream, size, output):
+    remaining = size
+    while remaining > 0:
+        chunk = stream.read(min(remaining, 65536))
+        if not chunk:
+            raise ValueError("Unexpected EOF from git cat-file --batch")
+        output.write(chunk)
+        remaining -= len(chunk)
+
+
 def export_tree(tree, sources, root, env):
     links = []
+    entries = []
     for entry in git("ls-tree", "-rz", tree, cwd=root, env=env).split(b"\0"):
         if not entry:
             continue
         metadata, relative = entry.split(b"\t", 1)
         mode, _, object_id = metadata.split()
-        relative = Path(os.fsdecode(relative))
-        path = sources / relative
-        path.parent.mkdir(parents=True, exist_ok=True)
-        if mode == b"120000":
-            target = os.fsdecode(git("cat-file", "blob", object_id.decode(), cwd=root, env=env))
-            normalized = Path(os.path.normpath(relative.parent / target))
-            if normalized.is_absolute() or normalized.parts[:1] == ("..",):
-                raise ValueError(f"Symlink leaves the review snapshot: {relative}")
-            links.append((path, target))
-        elif mode == b"160000":
-            # As with checkout-index, a submodule is an empty directory.
-            path.mkdir()
-        else:
-            with path.open("xb") as output:
-                subprocess.run(["git", "cat-file", "blob", object_id.decode()],
-                               cwd=root, env=env, stdout=output, check=True)
-            path.chmod(int(mode, 8) & 0o777)
+        entries.append((mode, object_id, Path(os.fsdecode(relative))))
+
+    batch = subprocess.Popen(
+        ["git", "cat-file", "--batch"],
+        cwd=root, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+    )
+    try:
+        for mode, object_id, relative in entries:
+            path = sources / relative
+            path.parent.mkdir(parents=True, exist_ok=True)
+            if mode == b"160000":
+                # As with checkout-index, a submodule is an empty directory.
+                path.mkdir()
+                continue
+            batch.stdin.write(object_id + b"\n")
+            batch.stdin.flush()
+            header = batch.stdout.readline()
+            parts = header.rstrip(b"\r\n").split()
+            if len(parts) < 3 or parts[1] != b"blob":
+                raise ValueError(f"Could not read git blob {object_id.decode()}: {header.decode(errors='replace').strip()}")
+            size = int(parts[2])
+            if mode == b"120000":
+                target = os.fsdecode(_read_exact(batch.stdout, size))
+                if batch.stdout.read(1) != b"\n":
+                    raise ValueError("Malformed git cat-file --batch terminator")
+                normalized = Path(os.path.normpath(relative.parent / target))
+                if normalized.is_absolute() or normalized.parts[:1] == ("..",):
+                    raise ValueError(f"Symlink leaves the review snapshot: {relative}")
+                links.append((path, target))
+            else:
+                with path.open("xb") as output:
+                    _stream_exact(batch.stdout, size, output)
+                if batch.stdout.read(1) != b"\n":
+                    raise ValueError("Malformed git cat-file --batch terminator")
+                path.chmod(int(mode, 8) & 0o777)
+    finally:
+        if batch.stdin:
+            batch.stdin.close()
+        if batch.stdout:
+            batch.stdout.close()
+        rc = batch.wait()
+    if rc != 0:
+        raise ValueError(f"git cat-file --batch exited {rc}")
 
     # Finish writing files before introducing paths that could follow symlinks.
     for path, target in links:
@@ -44,6 +94,24 @@ def export_tree(tree, sources, root, env):
     for path, _ in links:
         if not path.resolve().is_relative_to(sources.resolve()):
             raise ValueError(f"Symlink leaves the review snapshot: {path.relative_to(sources)}")
+
+
+def cleanup_snapshot(target_str):
+    target = Path(target_str)
+    if target.is_symlink():
+        raise ValueError(f"Refusing to remove symlink: {target}")
+    if not target.exists():
+        return {"cleaned": str(target), "existed": False}
+    if not target.is_dir():
+        raise ValueError(f"Refusing to remove non-directory: {target}")
+    resolved = target.resolve()
+    temp_root = Path(tempfile.gettempdir()).resolve()
+    if resolved.parent != temp_root or not resolved.name.startswith("ystack-review-"):
+        raise ValueError(f"Refusing to remove path outside temporary review snapshots: {target}")
+    if not (resolved / "source").is_dir() or not (resolved / "review.diff").is_file():
+        raise ValueError(f"Path does not look like a review snapshot directory: {target}")
+    shutil.rmtree(resolved)
+    return {"cleaned": str(resolved), "existed": True}
 
 
 def snapshot(base_ref, head_ref, paths, expect):
@@ -94,11 +162,22 @@ def snapshot(base_ref, head_ref, paths, expect):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--base", required=True, help="base revision of the review")
+    parser.add_argument("--base", help="base revision of the review")
     parser.add_argument("--head", help="committed head to snapshot instead of local HEAD")
     parser.add_argument("--expect", help="verify a previously printed revision instead of exporting")
+    parser.add_argument("--cleanup", help="remove a temporary ystack-review-* snapshot directory after review finishes")
     parser.add_argument("paths", nargs="*", help="explicit paths to overlay from the working tree, including untracked files")
     args = parser.parse_args()
+    if args.cleanup:
+        if args.base or args.head or args.expect or args.paths:
+            parser.error("--cleanup cannot be combined with snapshot options")
+        try:
+            print(json.dumps(cleanup_snapshot(args.cleanup)))
+        except (OSError, ValueError) as error:
+            parser.exit(1, f"{parser.prog}: {error}\n")
+        return
+    if not args.base:
+        parser.error("--base is required unless --cleanup is used")
     if args.head and args.paths:
         parser.error("--head cannot be combined with working-tree paths")
     try:

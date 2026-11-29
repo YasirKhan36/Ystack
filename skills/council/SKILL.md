@@ -11,10 +11,6 @@ Get work reviewed by models that did not write it, then check every finding agai
 
 Follow [Ystack runtime rules](references/ystack-runtime.md) for delegation, pull requests, and harness tools. A council request grants permission to review. Edit, push, or update a PR only when the user also asked for that.
 
-## Start
-
-Open a todo list with one entry per phase: Choose reviewers, Freeze, Review, Reconcile, Report.
-
 ## 1. Choose reviewers
 
 1. Take reviewers from the request ("council with Opus and Gemini"), else the Reviewers table in `POLICY.md`, else the project's instructions, else Claude Opus and GPT Sol at high effort.
@@ -25,20 +21,15 @@ Open a todo list with one entry per phase: Choose reviewers, Freeze, Review, Rec
 ## 2. Freeze what is reviewed
 
 1. Run `git status --short` and keep unrelated work out of scope.
-2. For a named PR, read `baseRefName,baseRefOid,headRefOid` with `gh pr view`. Fetch `refs/heads/<base>` and `refs/pull/<number>/head` from the base repository, including for fork PRs. Check the fetched commits match those OIDs, and retry if either moved. Snapshot with `--base <merge-base-sha> --head <pr-head-sha>`.
-3. For local work, take the merge base from the fetched default branch.
-4. If the user asked for fixes, fix what you already know about and run the covering checks first.
-5. Run the [snapshot helper](scripts/review-snapshot.py) from the source repository with `--base <sha>`. It captures HEAD. For uncommitted work, append `-- <path> ...` and name every in-scope staged, unstaged, and untracked path. It overlays their working versions without touching your index. For a staged-only review, snapshot a commit of the staged input, or report that the helper captured the working version.
-6. Record the returned revision, source directory, diff, and scope. Check the patch covers the requested work.
-7. For a design with no code, copy the document once and record its SHA-256.
-8. For a UI change, capture before-and-after evidence once, for every reviewer.
+2. For a named PR, read its base branch and head SHA with `pull_request_read` in T3 Code, or `gh pr view --json baseRefName,baseRefOid,headRefOid` outside T3. Fetch `refs/heads/<base>` and `refs/pull/<number>/head` from the base repository (including for fork PRs), confirm the fetched head matches the live PR head (and base OID when reported) and retry if either moved, then snapshot with `--base <merge-base-sha> --head <pr-head-sha>`.
+3. For local work, take the merge base from the fetched default branch. If the user asked for fixes, fix known issues and run covering checks first.
+4. Run the [snapshot helper](scripts/review-snapshot.py) from the source repository with `--base <sha>` (captures HEAD). For uncommitted work, append `-- <path> ...` naming every in-scope staged, unstaged, and untracked path; it overlays working versions without touching your index. For a staged-only review, snapshot a commit of the staged input or note that the working version was captured. Record the returned revision, source directory, diff, and scope, and verify the patch covers the requested work.
+5. For a design with no code, copy the document once and record its SHA-256. For a UI change, capture before-and-after evidence once, for every reviewer.
 
 ## 3. Review
 
-1. Start every reviewer in a fresh context with its configured model and effort, in parallel when you can.
-2. Give each the same snapshot, unedited, and the brief below, and tell it to read only the snapshot. A fresh-context T3 delegate or native subagent qualifies.
-3. Use a route that enforces read-only access when one can, like the GPT CLI route's sandbox. Record each reviewer's isolation as enforced, confined (a tools-and-folder limit, like the Claude CLI route), or instructed.
-4. Record the model and effort each run used. Wait as the runtime rules describe.
+1. Start every reviewer in a fresh context with its configured model and effort, in parallel when you can, giving each the same unedited snapshot and the brief below. A fresh-context T3 delegate or native subagent qualifies.
+2. Prefer a route that enforces read-only access (such as the GPT CLI sandbox). Record each reviewer's model, effort, and isolation (`enforced`, `confined`, or `instructed`), and wait as the runtime rules describe.
 
 ```
 Review only. Do not edit files, commit, push, comment, or start agents.
@@ -57,17 +48,12 @@ The format is the [shared findings format](references/ystack-runtime.md#review-f
 
 ## 4. Reconcile
 
-1. Check every finding against the files yourself. Do not agree just to end the review.
-2. Fix the ones you accept with the smallest change, when the user asked for fixes. Otherwise report them.
-3. Answer the rest with evidence: a file and line, a test, or command output.
-4. Keep a ledger: ID, reviewer, outcome (fixed, disputed, or declined), reason.
-5. If your fixes changed the input, take a new snapshot and start a new round. Each round is a new delegation per reviewer, with the brief, the delta, and the ledger. Later rounds look only at changed code and open findings.
-6. Accept a verdict only if its revision matches the round. Before reporting approval, rerun the snapshot with the same options plus `--expect <revision>`. For a named PR, re-read its live OIDs first. For a document, compare its SHA-256. If anything changed, the verdict belongs to the old input: review the current one.
+1. Check every finding against the files yourself. Do not agree just to end the review. Keep a ledger: ID, reviewer, outcome (`fixed`, `disputed`, or `declined`), and reason backed by a file and line, test, or command output.
+2. In a review-only panel, once every available reviewer has answered for the current revision and you have checked their findings, report right away (even on `CHANGES`) and list any extra checks as optional follow-ups instead of widening scope.
+3. When fixes are requested, apply the smallest fix for accepted findings, take a new snapshot, and start a new round per reviewer with the brief, delta, and ledger (later rounds check only changed code and open findings).
+4. Accept a verdict only if its revision matches the round. Before reporting approval, rerun the snapshot with the same options plus `--expect <revision>` (re-reading live PR OIDs for a named PR, or comparing SHA-256 for a document). If anything changed, review the current input.
+5. Once all reviewers have finished or been cancelled and reconciliation is complete, remove the temporary snapshot directory with `review-snapshot.py --cleanup <snapshot-root>` unless the user asked to keep it as evidence.
 
-Rounds:
-
-- **Panel:** stop when every reviewer approves the current revision.
-- **Loop:** three rounds by default. Go to five for an open blocker or should in security, permissions, data loss, or concurrency, or when the user asks. Stop once the current diff is approved and only nits remain.
-- A finding still disputed after two replies, or a round limit reached without approval, goes to the user, with each side in two or three lines.
+Rounds: **Panel** stops when every available reviewer approves the current revision (or after one reconciled pass when review-only). **Loop** runs up to three rounds by default (five for an open blocker or should in security, permissions, data loss, or concurrency, or when asked), stopping once the current diff is approved and only nits remain. Escalate any finding still disputed after two replies, or a round limit reached without approval, with each side in two or three lines.
 
 **Reply:** each reviewer's model, effort, and isolation; the rounds; every verdict as returned; the fixes made; what was declined and why; anything still open. Put this in a PR description only when the user asked for a PR update.

@@ -21,4 +21,4 @@ The [cold check](references/cold-check.md) hands the reader-inference check to a
 
 Honor "just draft it" or "skip the check". A check limited to spelling, facts, links, or formatting calls for that specific check instead. For a draft sent to the cold check, send the finished wording. For a check alone, start with the supplied wording.
 
-**Reply:** the draft, edit, or check in the requested format, the list of changed sentences and reasons for a rewrite, and the **Could add** list when there is one. Mention the cold check only when one ran.
+**Reply:** follow the user's requested format when given. Otherwise: for a draft from scratch, deliver the finished draft and stop; for a light rewrite (fewer than half of sentences changed), reply with original/new/reason pairs without reprinting the full text (or one line if nothing needed changing); for a substantial rewrite, deliver the full text plus the list of changed sentences and reasons; for a check or audit, list findings without editing. Append **Could add** only when there is one, and mention the cold check only when one ran.

@@ -10,16 +10,18 @@ Progress and errors that do not end the run go to stderr.
 
 --until
   green       required checks passed on the current head (every CI check when
-              the base branch requires none)
+              the base branch requires none, or no CI checks after two stable polls)
   ready       green, PR out of draft, Greptile or Macroscope reviewed the
-              current head, and no review thread is unresolved (default)
+              current head, no review thread is unresolved, and merge state is
+              not DIRTY, BEHIND, BLOCKED, or UNKNOWN (default)
   any-change  stop after the first poll that prints an event
 
 Exit codes
   0  the --until condition is met, or the PR merged
   1  the condition cannot be met without action: a required check failed, the
      branch conflicts with its base, the PR closed, `ready` is blocked by
-     unresolved threads or a BEHIND branch, or GitHub stayed unreachable
+     unresolved threads, a BEHIND branch, or a BLOCKED merge state, or GitHub
+     stayed unreachable
   2  bad arguments, unknown PR, or another pr-wait already watches this PR
 
 Events
@@ -85,23 +87,91 @@ FAILED = ("fail", "cancel")
 RANK = {"fail": 4, "cancel": 3, "pending": 2, "pass": 1, "skipping": 0}
 
 QUERY = """
-query($owner: String!, $name: String!, $number: Int!, $cursor: String) {
+query($owner: String!, $name: String!, $number: Int!) {
   viewer { login }
   repository(owner: $owner, name: $name) {
     pullRequest(number: $number) {
       url state isDraft headRefOid baseRefName mergeStateStatus
       author { login }
       baseRef { target { oid } }
-      comments(last: 100) { nodes { id url body author { login __typename } } }
-      reviews(last: 100) {
+      comments(first: 100) {
+        pageInfo { hasNextPage endCursor }
+        nodes { id url body author { login __typename } }
+      }
+      reviews(first: 100) {
+        pageInfo { hasNextPage endCursor }
         nodes { id url state body commit { oid } author { login __typename } }
       }
+      reviewThreads(first: 100) {
+        pageInfo { hasNextPage endCursor }
+        nodes {
+          id isResolved path line
+          comments(first: 100) {
+            pageInfo { hasNextPage endCursor }
+            nodes { id url body author { login __typename } }
+          }
+        }
+      }
+    }
+  }
+}
+"""
+
+COMMENTS_QUERY = """
+query($owner: String!, $name: String!, $number: Int!, $cursor: String!) {
+  repository(owner: $owner, name: $name) {
+    pullRequest(number: $number) {
+      state isDraft headRefOid baseRefName baseRef { target { oid } }
+      comments(first: 100, after: $cursor) {
+        pageInfo { hasNextPage endCursor }
+        nodes { id url body author { login __typename } }
+      }
+    }
+  }
+}
+"""
+
+REVIEWS_QUERY = """
+query($owner: String!, $name: String!, $number: Int!, $cursor: String!) {
+  repository(owner: $owner, name: $name) {
+    pullRequest(number: $number) {
+      state isDraft headRefOid baseRefName baseRef { target { oid } }
+      reviews(first: 100, after: $cursor) {
+        pageInfo { hasNextPage endCursor }
+        nodes { id url state body commit { oid } author { login __typename } }
+      }
+    }
+  }
+}
+"""
+
+THREADS_QUERY = """
+query($owner: String!, $name: String!, $number: Int!, $cursor: String!) {
+  repository(owner: $owner, name: $name) {
+    pullRequest(number: $number) {
+      state isDraft headRefOid baseRefName baseRef { target { oid } }
       reviewThreads(first: 100, after: $cursor) {
         pageInfo { hasNextPage endCursor }
         nodes {
           id isResolved path line
-          comments(first: 100) { nodes { id url body author { login __typename } } }
+          comments(first: 100) {
+            pageInfo { hasNextPage endCursor }
+            nodes { id url body author { login __typename } }
+          }
         }
+      }
+    }
+  }
+}
+"""
+
+THREAD_COMMENTS_QUERY = """
+query($id: ID!, $cursor: String!) {
+  node(id: $id) {
+    ... on PullRequestReviewThread {
+      comments(first: 100, after: $cursor) {
+        pageInfo { hasNextPage endCursor }
+        nodes { id url body author { login __typename } }
       }
     }
   }
@@ -127,7 +197,7 @@ query($owner: String!, $name: String!, $head: GitObjectID!, $cursor: String) {
             pageInfo { hasNextPage endCursor }
             nodes {
               __typename
-              ... on CheckRun { name status conclusion detailsUrl }
+              ... on CheckRun { name status conclusion detailsUrl checkSuite { app { slug } } }
               ... on StatusContext { context state targetUrl description }
             }
           }
@@ -185,10 +255,39 @@ def gh_lines(args: list[str]) -> list[str]:
     return [line for line in gh(args).stdout.splitlines() if line]
 
 
+BOT_LOGIN_RE = re.compile(
+    r"^(greptile|macroscope|coderabbit)(?:app|ai|-apps|-ai|-bot|-review)?(?:\[bot\])?$",
+    re.IGNORECASE,
+)
+BOT_CHECK_RE = re.compile(
+    r"^(greptile|macroscope|coderabbit)(?:app|ai|-apps|-review)?(?:[\s:/(\[]|$)",
+    re.IGNORECASE,
+)
+BOT_FAILURE_RE = re.compile(r"\b(?:failed|error|unable)\s+to\s+review\b", re.IGNORECASE)
+
+
+def bot_login(text: str | None) -> str | None:
+    """Which review bot a GitHub login or app slug belongs to, if any."""
+    match = BOT_LOGIN_RE.match((text or "").strip().lower())
+    return match.group(1) if match else None
+
+
+def bot_check_name(name: str | None, app_slug: str | None = None) -> str | None:
+    """Which review bot a check run or status context belongs to, if any.
+
+    When GitHub reports the CheckRun's app slug, trust that producer identity so
+    a CI job whose name happens to mention a bot (e.g. test-greptile-integration)
+    stays a CI check and cannot satisfy review.
+    """
+    if app_slug:
+        return bot_login(app_slug)
+    match = BOT_CHECK_RE.match((name or "").strip().lower())
+    return match.group(1) if match else None
+
+
 def bot_name(text: str | None) -> str | None:
-    """Which review bot a login or check name belongs to, if any."""
-    lowered = (text or "").lower()
-    return next((bot for bot in GATING_BOTS + ADVISORY_BOTS if bot in lowered), None)
+    """Compatibility helper for bot login or anchored check name."""
+    return bot_login(text) or bot_check_name(text)
 
 
 def who(node: Json) -> tuple[str, bool]:
@@ -359,27 +458,41 @@ class Watcher:
         self.save()
         sys.exit(code)
 
-    def graphql(self, query: str, *fields: str) -> Json:
-        proc = gh([
-            "api", "graphql", "-f", f"query={query}",
-            "-f", f"owner={self.owner}", "-f", f"name={self.name}", *fields,
-        ])
+    def graphql(self, query: str, *fields: str, include_repo: bool = True) -> Json:
+        repo_fields = ("-f", f"owner={self.owner}", "-f", f"name={self.name}") if include_repo else ()
+        proc = gh(["api", "graphql", "-f", f"query={query}", *repo_fields, *fields])
         return json.loads(proc.stdout)["data"]
+
+    def _paginate_pr_connection(self, pr: Json, key: str, query: str) -> None:
+        connection = pr[key]
+        page = connection.get("pageInfo") or {}
+        number = ("-F", f"number={self.pr}")
+        while page.get("hasNextPage"):
+            later = self.graphql(query, *number, "-f", f"cursor={page['endCursor']}")["repository"]["pullRequest"]
+            if pr_revision(later) != pr_revision(pr):
+                raise GhError(f"PR revision changed while reading {key}; retrying", True)
+            connection["nodes"].extend(later[key]["nodes"])
+            page = later[key].get("pageInfo") or {}
 
     def fetch_pr(self) -> Json:
         number = ("-F", f"number={self.pr}")
         data = self.graphql(QUERY, *number)
         pr = data["repository"]["pullRequest"]
         pr["viewer"] = data["viewer"]["login"]
-        threads = pr["reviewThreads"]
-        page = threads["pageInfo"]
-        while page["hasNextPage"]:
-            data = self.graphql(QUERY, *number, "-f", f"cursor={page['endCursor']}")
-            later = data["repository"]["pullRequest"]
-            if pr_revision(later) != pr_revision(pr):
-                raise GhError("PR revision changed while reading review threads; retrying", True)
-            threads["nodes"].extend(later["reviewThreads"]["nodes"])
-            page = later["reviewThreads"]["pageInfo"]
+        self._paginate_pr_connection(pr, "comments", COMMENTS_QUERY)
+        self._paginate_pr_connection(pr, "reviews", REVIEWS_QUERY)
+        self._paginate_pr_connection(pr, "reviewThreads", THREADS_QUERY)
+        for thread in pr["reviewThreads"]["nodes"]:
+            comments = thread["comments"]
+            page = comments.get("pageInfo") or {}
+            while page.get("hasNextPage"):
+                node = self.graphql(
+                    THREAD_COMMENTS_QUERY, "-f", f"id={thread['id']}", "-f", f"cursor={page['endCursor']}",
+                    include_repo=False,
+                ).get("node") or {}
+                more = node.get("comments") or {}
+                comments["nodes"].extend(more.get("nodes") or [])
+                page = more.get("pageInfo") or {}
         return pr
 
     def fetch_checks(self, head: str) -> dict[str, Json]:
@@ -396,13 +509,18 @@ class Watcher:
             for node in contexts["nodes"]:
                 if node["__typename"] == "CheckRun":
                     name, link, description = node["name"], node.get("detailsUrl"), ""
+                    app_slug = ((node.get("checkSuite") or {}).get("app") or {}).get("slug")
                     bucket = check_bucket(node["conclusion"] if node["status"] == "COMPLETED" else None)
                 else:
                     name, link, description = node["context"], node.get("targetUrl"), node.get("description")
+                    app_slug = None
                     bucket = check_bucket(node["state"])
                 current = checks.get(name)
                 if current is None or RANK[bucket] > RANK[current["bucket"]]:
-                    checks[name] = {"name": name, "link": link or "", "description": description, "bucket": bucket}
+                    checks[name] = {
+                        "name": name, "link": link or "", "description": description,
+                        "bucket": bucket, "app": app_slug,
+                    }
             page = contexts["pageInfo"]
             if not page["hasNextPage"]:
                 return checks
@@ -426,6 +544,8 @@ class Watcher:
         try:
             count = gh(["api", f"repos/{self.repo}/compare/{base_oid}...{head}", "--jq", ".behind_by"]).stdout.strip()
         except GhError:
+            return ""
+        if not count.isdigit() or int(count) == 0:
             return ""
         return f"; {count} commit{'' if count == '1' else 's'} behind {base}"
 
@@ -460,7 +580,7 @@ class Watcher:
 
         # Required checks. With no required checks configured, every CI check
         # gates except the review bots' own checks.
-        gate = self.required or {name for name in checks if not bot_name(name)}
+        gate = self.required or {name for name, c in checks.items() if not bot_check_name(name, c.get("app"))}
         label = "required check" if self.required else "check"
 
         def bucket(name: str) -> str:
@@ -472,7 +592,7 @@ class Watcher:
                 link = checks[name]["link"]
                 fail_lines.append(f"{label} failed: {name} {link}")
                 self.emit(f"fail:{head}:{name}:{link}", fail_lines[-1])
-        watched = {name: c for name, c in checks.items() if bot_name(name) not in ADVISORY_BOTS}
+        watched = {name: c for name, c in checks.items() if bot_check_name(name, c.get("app")) not in ADVISORY_BOTS}
         gate_done = all(bucket(n) in ("pass", "skipping", *FAILED) for n in gate)
         all_done = bool(gate or watched) and gate_done and all(c["bucket"] != "pending" for c in watched.values())
         # Checks appear a few seconds after a push. Two identical polls in a row
@@ -485,16 +605,30 @@ class Watcher:
         # People and bots talking. Edits are never events.
         for comment in comments:
             login, is_bot = who(comment)
-            if login in mine or bot_name(login) or (is_bot and any(b in login for b in STATUS_BOTS)):
+            if login in mine or bot_login(login) or (is_bot and any(b in login for b in STATUS_BOTS)):
                 continue
             self.emit(f"c:{comment['id']}", f"comment from {login}: {snippet(comment['body'])} {comment['url']}")
+        previous_reviews = self.state.get("review_states", {})
+        review_states = dict(previous_reviews)
         for review in reviews:
             login, is_bot = who(review)
             if login in mine or is_bot:
                 continue
-            if review["state"] in ("APPROVED", "CHANGES_REQUESTED") or review["body"].strip():
-                state = review["state"].lower().replace("_", " ")
-                self.emit(f"c:{review['id']}", f"review from {login} ({state}): {snippet(review['body'])} {review['url']}")
+            rid = review.get("id")
+            rstate = review["state"]
+            state = rstate.lower().replace("_", " ")
+            prev_state = previous_reviews.get(rid) if rid else None
+            if rid:
+                review_states[rid] = rstate
+            if prev_state is not None and prev_state != rstate:
+                prev_label = prev_state.lower().replace("_", " ")
+                self.emit(
+                    None,
+                    f"review from {login} changed ({prev_label} -> {state}): {snippet(review['body'])} {review['url']}",
+                )
+            elif rstate in ("APPROVED", "CHANGES_REQUESTED") or review["body"].strip():
+                self.emit(f"c:{rid}", f"review from {login} ({state}): {snippet(review['body'])} {review['url']}")
+        self.state["review_states"] = review_states
         unresolved: list[str] = []
         previous_resolution = self.state.get("thread_resolution", {})
         thread_resolution = {}
@@ -518,14 +652,15 @@ class Watcher:
                 self.emit(f"c:{comment['id']}", f"{kind} from {login} on {where}: {snippet(comment['body'])} {comment['url']}")
         self.state["thread_resolution"] = thread_resolution
 
-        # A passed bot check or a review or summary on this head is evidence
-        # of review. Failed or skipped checks alone are not.
+        # A passed bot check or a completed review or verdict summary on this
+        # head is evidence of review. Failed/skipped checks or in-progress
+        # comments naming the SHA are not.
         bot_status: dict[str, str] = {}
         reviewed: list[str] = []
         for bot in GATING_BOTS + ADVISORY_BOTS:
-            own_checks = {name: c for name, c in checks.items() if bot_name(name) == bot}
-            summaries = [c for c in comments if bot_name(who(c)[0]) == bot]
-            own_reviews = [r for r in reviews if bot_name(who(r)[0]) == bot]
+            own_checks = {name: c for name, c in checks.items() if bot_check_name(name, c.get("app")) == bot}
+            summaries = [c for c in comments if bot_login(who(c)[0]) == bot]
+            own_reviews = [r for r in reviews if bot_login(who(r)[0]) == bot]
             on_head = any((r.get("commit") or {}).get("oid") == head for r in own_reviews)
             names_head = re.compile(rf"\b(?:{short}|{head})\b", re.IGNORECASE)
             failed = [name for name, c in own_checks.items() if c["bucket"] in FAILED]
@@ -533,7 +668,10 @@ class Watcher:
                 any(c["bucket"] == "pass" for c in own_checks.values())
                 and all(c["bucket"] in ("pass", "skipping") for c in own_checks.values())
             )
-            summary_on_head = not own_checks and any(names_head.search(s["body"]) for s in summaries)
+            summary_on_head = not own_checks and any(
+                names_head.search(s["body"]) and verdict(s["body"]) and not BOT_FAILURE_RE.search(plain(s["body"]))
+                for s in summaries
+            )
             done = on_head or passed or summary_on_head
             seen = bool(own_checks or summaries or own_reviews)
             if bot in ADVISORY_BOTS and own_checks:
@@ -610,17 +748,25 @@ class Watcher:
                 self.finish(1, [dirty_line])
             if fail_lines:
                 self.finish(1, fail_lines)
-            if green and gate and self.until == "green":
+            if green and self.until == "green":
                 self.reported.add(checks_key)
-                self.finish(0, [f"green on {short}: {summary}{self.behind(base, base_oid, head)}"])
+                if gate:
+                    self.finish(0, [f"green on {short}: {summary}{self.behind(base, base_oid, head)}"])
+                self.finish(0, [f"green on {short}: no CI checks reported; {summary}{self.behind(base, base_oid, head)}"])
             # ready waits for Greptile or Macroscope, never for CodeRabbit.
             if green and reviewed and not is_draft:
                 if unresolved:
                     self.finish(1, [f"blocked by {len(unresolved)} unresolved threads on {short}: {' '.join(unresolved)}"])
                 if merge_state == "BEHIND":
                     self.finish(1, [behind_line])
-                self.reported.add(checks_key)
-                self.finish(0, [f"ready on {short}: {summary}{self.behind(base, base_oid, head)}"])
+                if merge_state == "BLOCKED":
+                    self.finish(1, [
+                        f"blocked on {short}: merge state BLOCKED (required review or branch rule pending); "
+                        f"{summary}{self.behind(base, base_oid, head)}"
+                    ])
+                if merge_state in ("CLEAN", "HAS_HOOKS", "UNSTABLE"):
+                    self.reported.add(checks_key)
+                    self.finish(0, [f"ready on {short}: {summary}{self.behind(base, base_oid, head)}"])
         if all_done and (stable or self.baseline):
             self.emit(checks_key, f"checks finished on {short}: {summary}")
         if self.until == "any-change" and self.events:

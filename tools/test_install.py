@@ -386,6 +386,58 @@ class InstallationTests(unittest.TestCase):
         self.assertFalse((self.user_home / ".agents").exists())
         self.assertEqual(self.config.read_text(), self.original_config)
 
+    def test_shared_dotfile_symlink_coalesces_identical_writes_and_rejects_conflicts(self):
+        shared = self.base / "shared-AGENTS.md"
+        shared.write_text("# Personal rules\n")
+        (self.user_home / ".pi/agent").mkdir(parents=True)
+        (self.user_home / ".codex/AGENTS.md").symlink_to(shared)
+        (self.user_home / ".pi/agent/AGENTS.md").symlink_to(shared)
+
+        INSTALLER.install(True, harnesses=["codex", "pi"])
+        self.assertEqual(shared.read_text().count(INSTALLER.MARKER_START), 1)
+
+        # Conflicting payloads (Claude @policy vs Codex) targeting the same file must fail preflight.
+        (self.user_home / ".claude/CLAUDE.md").symlink_to(shared)
+        with self.assertRaisesRegex(SystemExit, "conflicting content"):
+            INSTALLER.install(True, harnesses=["codex", "claude"])
+
+    def test_dangling_instruction_symlink_reports_clear_error(self):
+        (self.user_home / ".codex/AGENTS.md").symlink_to(self.base / "missing.md")
+        with self.assertRaisesRegex(SystemExit, "dangling symlink"):
+            INSTALLER.install(True, harnesses=["codex"])
+
+    def test_uninstall_preserves_user_edits_and_refuses_edited_managed_block(self):
+        instructions = self.user_home / ".codex/AGENTS.md"
+        instructions.write_text("# Keep my header\n")
+        INSTALLER.install(True, harnesses=["codex"])
+        instructions.write_text(instructions.read_text() + "\n# Added after install\n")
+
+        # Preview leaves everything untouched.
+        with contextlib.redirect_stdout(io.StringIO()) as preview:
+            INSTALLER.uninstall(False, harnesses=["codex"])
+        self.assertIn("remove managed pointer", preview.getvalue())
+        self.assertTrue((self.user_home / ".agents/skills/write").is_symlink())
+
+        # Apply strips only the managed block and checkout-owned links, keeping user edits.
+        INSTALLER.uninstall(True, harnesses=["codex"])
+        self.assertFalse((self.user_home / ".agents/skills/write").exists())
+        self.assertEqual(instructions.read_text(), "# Keep my header\n\n# Added after install\n")
+        self.assertEqual(self.config.read_text(), self.original_config)
+
+        # If the user hand-edited inside the managed block, uninstall refuses cleanly.
+        INSTALLER.install(True, harnesses=["codex"])
+        instructions.write_text(instructions.read_text().replace("shared skill collection", "custom edited block"))
+        with self.assertRaisesRegex(SystemExit, "managed block was edited"):
+            INSTALLER.uninstall(True, harnesses=["codex"])
+        self.assertTrue((self.user_home / ".agents/skills/write").is_symlink())
+
+    def test_custom_profile_names_supported_from_profiles_json(self):
+        (self.root / "profiles.json").write_text('{"lean": ["write"], "tiny": ["build"]}')
+        self.assertEqual(INSTALLER.available_profiles(self.root), ("full", "lean", "tiny"))
+        INSTALLER.install(True, profile="tiny", harnesses=["codex"])
+        self.assertTrue((self.user_home / ".agents/skills/build").is_symlink())
+        self.assertFalse((self.user_home / ".agents/skills/write").exists())
+
 
 class WorkflowScriptTests(unittest.TestCase):
     def setUp(self):
@@ -417,7 +469,7 @@ class WorkflowScriptTests(unittest.TestCase):
 
     def test_companion_timestamp_matches_date(self):
         def date():
-            return subprocess.check_output(["date", "+%Y-%m-%d %H:%M"], text=True)
+            return subprocess.check_output(["date", "+%Y-%m-%d %H:%M %z"], text=True)
 
         before = date()
         result = self.run_script(self.companion)
@@ -438,11 +490,35 @@ class WorkflowScriptTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(board.read_text(), "## Roles\n- [api] · holder t1\n")
         self.assertEqual(board.stat().st_mode & 0o777, 0o600)
-        self.assertRegex(timeline.read_text(), r"^- \d{4}-\d\d-\d\d \d\d:\d\d · \[api\] · t1 · took the role\n$")
+        self.assertRegex(timeline.read_text(), r"^- \d{4}-\d\d-\d\d \d\d:\d\d [+-]\d{4} · \[api\] · t1 · took the role\n$")
         stale = self.run_script(self.companion, "--expect", "- [api] · vacant", "--replace", "- [api] · holder t2")
         self.assertEqual(stale.returncode, 3)
         self.assertEqual(board.read_text(), "## Roles\n- [api] · holder t1\n")
         self.assertEqual(self.git("status", "--porcelain", "--ignored"), "!! .ystack/")
+
+        # Multiline timeline entries must fail before mutating the board.
+        multiline = self.run_script(
+            self.companion, "--expect", "- [api] · holder t1", "--replace", "- [api] · holder t2",
+            "--timeline", "line one\nline two",
+        )
+        self.assertEqual(multiline.returncode, 1)
+        self.assertIn("single line", multiline.stderr)
+        self.assertEqual(board.read_text(), "## Roles\n- [api] · holder t1\n")
+
+    def test_companion_rejects_non_git_and_bare_repo_layouts(self):
+        non_git = self.root / "plain"
+        non_git.mkdir()
+        result = self.run_script(self.companion, "--setup", cwd=non_git)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("requires a Git repository", result.stderr)
+
+        bare = self.root / "bare.git"
+        subprocess.run(["git", "init", "--bare", "-q", str(bare)], check=True)
+        worktree = self.root / "bare-wt"
+        subprocess.run(["git", "--git-dir", str(bare), "worktree", "add", "-q", "--orphan", "-b", "main", str(worktree)], check=True)
+        result = self.run_script(self.companion, "--setup", cwd=worktree)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("Bare-repository layouts", result.stderr)
 
     def test_companion_setup_is_private_and_idempotent_from_a_worktree(self):
         linked = self.root / "linked worktree"
@@ -596,6 +672,22 @@ class WorkflowScriptTests(unittest.TestCase):
         verify = self.run_script(self.review, "--base", base, "--head", head, "--expect", snapshot["revision"])
         self.assertEqual(verify.returncode, 0, verify.stderr)
 
+    def test_council_cleanup_removes_snapshot_and_refuses_other_paths(self):
+        base = self.git("rev-parse", "HEAD")
+        (self.repo / "a.txt").write_text("hello\n")
+        self.git("add", "a.txt")
+        self.git("commit", "-m", "Add a")
+        snapshot = json.loads(self.run_script(self.review, "--base", base).stdout)
+        snap_root = Path(snapshot["source"]).parent
+        self.assertTrue(snap_root.is_dir())
+        cleaned = self.run_script(self.review, "--cleanup", str(snap_root))
+        self.assertEqual(cleaned.returncode, 0, cleaned.stderr)
+        self.assertFalse(snap_root.exists())
+        # Refuses removing arbitrary directories.
+        refused = self.run_script(self.review, "--cleanup", str(self.repo))
+        self.assertEqual(refused.returncode, 1)
+        self.assertTrue(self.repo.is_dir())
+
     def test_attribution_lists_branch_and_commit_findings(self):
         self.git("checkout", "-qb", "Claude/fix")
         trailer = "Co-Authored-By: Codex <bot@example.com>"
@@ -664,6 +756,32 @@ class WorkflowScriptTests(unittest.TestCase):
         policy.write_text("- **Attribution:** allowed.\n")
         result = self.run_script(link, "main")
         self.assertEqual(result.returncode, 0, result.stderr)
+
+        # Missing POLICY.md or unrecognized rule lines warn on stderr instead of silently passing.
+        policy.unlink()
+        missing = self.run_script(link, "main")
+        self.assertEqual(missing.returncode, 0)
+        self.assertIn("not found", missing.stderr)
+
+        policy.write_text("- **Attribution:** custom wording.\n- **Branch names:** no AI prefixes.\n")
+        unrecognized = self.run_script(link, "main")
+        self.assertEqual(unrecognized.returncode, 0)
+        self.assertIn("unrecognized Attribution rule", unrecognized.stderr)
+        self.assertIn("Branch names rule", unrecognized.stderr)
+
+    def test_attribution_checks_model_author_and_assisted_generated_markers(self):
+        self.git("checkout", "-qb", "roads/fix-check")
+        self.git(
+            "-c", "user.name=Claude Code", "-c", "user.email=noreply@anthropic.com",
+            "commit", "--allow-empty", "-m", "Model author commit",
+        )
+        self.git("commit", "--allow-empty", "-m", "Trailer commit", "-m", "Assisted-by: Codex <noreply@openai.com>")
+        self.git("commit", "--allow-empty", "-m", "Body commit", "-m", "Generated by an AI assistant")
+        result = self.run_script(self.attribution, "--attribution", "none", "main")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("author Claude Code <noreply@anthropic.com>", result.stderr)
+        self.assertIn("Assisted-by: Codex <noreply@openai.com>", result.stderr)
+        self.assertIn("Generated by an AI assistant", result.stderr)
 
     def test_workflow_scripts_show_help_outside_a_repo(self):
         for script in (self.companion, self.attribution, self.review):

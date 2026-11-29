@@ -11,16 +11,32 @@ import tempfile
 
 
 def main_worktree():
-    worktrees = subprocess.check_output(["git", "worktree", "list", "--porcelain", "-z"])
-    return Path(os.fsdecode(worktrees.split(b"\0", 1)[0].removeprefix(b"worktree ")))
+    try:
+        worktrees = subprocess.check_output(
+            ["git", "worktree", "list", "--porcelain", "-z"], stderr=subprocess.PIPE
+        )
+    except subprocess.CalledProcessError as error:
+        raise OSError("companion-board.py requires a Git repository with a non-bare main worktree") from error
+    stanzas = worktrees.split(b"\0\0")
+    first = [line for line in stanzas[0].split(b"\0") if line] if stanzas else []
+    if not first or not first[0].startswith(b"worktree "):
+        raise OSError("Could not determine the main Git worktree")
+    if b"bare" in first[1:]:
+        raise OSError("Bare-repository layouts are not supported; companion requires a non-bare main worktree")
+    return Path(os.fsdecode(first[0].removeprefix(b"worktree ")))
 
 
 def stamp():
-    return datetime.now().strftime("%Y-%m-%d %H:%M")
+    return datetime.now().astimezone().strftime("%Y-%m-%d %H:%M %z")
 
 
 def update(expect, replace, timeline):
     """Replace one exact span of the board and append a timeline entry, all under one lock."""
+    if timeline is not None:
+        cleaned = timeline.strip()
+        if "\n" in cleaned or "\r" in cleaned:
+            raise ValueError("--timeline entry must be a single line (no CR or LF)")
+        timeline = cleaned
     board = main_worktree() / ".ystack"
     path, log = board / "companion.md", board / "timeline-companion.md"
     for item in (path, log):
@@ -122,7 +138,7 @@ def main():
             print(stamp())
     except LookupError as error:
         parser.exit(3, f"{parser.prog}: {error}\n")
-    except (OSError, subprocess.CalledProcessError) as error:
+    except (OSError, ValueError, subprocess.CalledProcessError) as error:
         parser.exit(1, f"{parser.prog}: {error}\n")
 
 

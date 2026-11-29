@@ -26,21 +26,32 @@ FORCE_BACKGROUND="false"
 BIND_HOST="127.0.0.1"
 URL_HOST=""
 IDLE_TIMEOUT_MINUTES=""
+require_arg() {
+  if [[ "$1" -lt 2 || -z "${2:-}" ]]; then
+    echo "{\"error\": \"Missing value for $3\"}"
+    exit 1
+  fi
+}
+
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --project-dir)
+      require_arg "$#" "${2:-}" "$1"
       PROJECT_DIR="$2"
       shift 2
       ;;
     --host)
+      require_arg "$#" "${2:-}" "$1"
       BIND_HOST="$2"
       shift 2
       ;;
     --url-host)
+      require_arg "$#" "${2:-}" "$1"
       URL_HOST="$2"
       shift 2
       ;;
     --idle-timeout-minutes)
+      require_arg "$#" "${2:-}" "$1"
       IDLE_TIMEOUT_MINUTES="$2"
       shift 2
       ;;
@@ -176,6 +187,8 @@ if [[ "$FOREGROUND" == "true" ]]; then
   env BRAINSTORM_DIR="$SESSION_DIR" BRAINSTORM_HOST="$BIND_HOST" BRAINSTORM_URL_HOST="$URL_HOST" BRAINSTORM_OWNER_PID="$OWNER_PID" node server.cjs "--brainstorm-server-id=$SERVER_ID" &
   SERVER_PID=$!
   echo "$SERVER_PID" > "$PID_FILE"
+  trap 'kill "$SERVER_PID" 2>/dev/null || true; wait "$SERVER_PID" 2>/dev/null || true; exit 143' TERM
+  trap 'kill "$SERVER_PID" 2>/dev/null || true; wait "$SERVER_PID" 2>/dev/null || true; exit 130' INT
   wait "$SERVER_PID"
   exit $?
 fi

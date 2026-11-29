@@ -489,5 +489,96 @@
    "build",
    "game-plan"
   ]
+ },
+ {
+  "prompt": "explain what full-send does before I ever use it",
+  "expect": [
+   "none"
+  ]
+ },
+ {
+  "prompt": "we are not shipping a broken migration, full stop.",
+  "expect": [
+   "none"
+  ]
+ },
+ {
+  "prompt": "I ran full send yesterday and want to understand why it paused on a required review",
+  "expect": [
+   "none"
+  ]
+ },
+ {
+  "prompt": "can you take over the meeting notes while I present?",
+  "expect": [
+   "none"
+  ]
+ },
+ {
+  "prompt": "open the browser companion mockup preview for these two layouts",
+  "expect": [
+   "hash-out",
+   "none"
+  ]
+ },
+ {
+  "prompt": "review my PR thoroughly before I ask anyone else",
+  "expect": [
+   "red-pen"
+  ]
+ },
+ {
+  "prompt": "watch PR #42 and fix any CI or review issues until it is ready",
+  "expect": [
+   "babysit"
+  ]
+ },
+ {
+  "prompt": "spin up a separate git worktree for this refactor so my uncommitted edits stay untouched",
+  "expect": [
+   "clean-room"
+  ]
+ },
+ {
+  "prompt": "disable the companion board for this project",
+  "expect": [
+   "companion"
+  ]
+ },
+ {
+  "prompt": "carry this fix all the way through PR, review, CI, and merge it once green",
+  "expect": [
+   "full-send"
+  ]
+ },
+ {
+  "prompt": "get this branch proved, reviewed, and green on a PR, but leave the merge button to me",
+  "expect": [
+   "full-stop"
+  ]
+ },
+ {
+  "prompt": "hand this task off to a background agent with a continuation brief",
+  "expect": [
+   "handoff"
+  ]
+ },
+ {
+  "prompt": "grill me on this API design one round at a time until we settle the edge cases",
+  "expect": [
+   "hash-out"
+  ]
+ },
+ {
+  "prompt": "prove the build and test suite are actually green on the current code",
+  "expect": [
+   "receipts"
+  ]
+ },
+ {
+  "prompt": "pick up Alex's abandoned branch, rebase it onto main, and keep their authorship",
+  "expect": [
+   "takeover"
+  ]
  }
 ]

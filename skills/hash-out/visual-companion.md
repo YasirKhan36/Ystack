@@ -16,7 +16,7 @@ bash scripts/start-server.sh --project-dir /path/to/project --open
 - Give the user the **complete** `url`, including `?key=…`. The server rejects requests without the key.
 - `--project-dir` keeps screens in `.ystack/brainstorm/` across restarts and reuses the port. Without it they go to `/tmp`. Keep `.ystack/` out of Git through `.git/info/exclude`, not a tracked `.gitignore`.
 - The server must outlive the tool call. It backgrounds itself in Claude Code and switches to foreground under Codex (`CODEX_CI`). Where the harness reaps detached processes, add `--foreground` and run the command with the harness's background option (`run_in_background` in Claude Code, also needed on Windows).
-- Remote or container setup: add `--host 0.0.0.0 --url-host localhost`.
+- Remote or container setup: add `--host 0.0.0.0 --url-host localhost`. The server speaks plain HTTP/WebSocket for local or port-forwarded loopback access (HTTPS reverse proxies are not supported).
 - It exits after 4 hours idle (`--idle-timeout-minutes` changes this).
 
 ## Each screen

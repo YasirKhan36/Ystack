@@ -64,9 +64,9 @@ def disable_toml_plugin(text, identifier, expected):
     raise ValueError(f"cannot safely disable {identifier} without changing unrelated settings")
 
 
-def instruction_pointer(text, *, root=None, claude=False):
+def managed_block(*, root=None, claude=False):
     policy = (ROOT if root is None else root) / "POLICY.md"
-    managed = (
+    return (
         MARKER_START + "\n"
         "Ystack is the shared skill collection for this user. Read "
         + str(policy)
@@ -78,6 +78,10 @@ def instruction_pointer(text, *, root=None, claude=False):
         + (f"@{policy}\n" if claude else "")
         + MARKER_END
     )
+
+
+def instruction_pointer(text, *, root=None, claude=False):
+    managed = managed_block(root=root, claude=claude)
     starts, ends = text.count(MARKER_START), text.count(MARKER_END)
     if starts or ends:
         if starts != 1 or ends != 1 or text.index(MARKER_START) > text.index(MARKER_END):
@@ -86,6 +90,27 @@ def instruction_pointer(text, *, root=None, claude=False):
         end = text.index(MARKER_END) + len(MARKER_END)
         return text[:start] + managed + text[end:]
     return text.rstrip() + ("\n\n" if text.strip() else "") + managed + "\n"
+
+
+def strip_instruction_pointer(text, *, root=None, claude=False):
+    starts, ends = text.count(MARKER_START), text.count(MARKER_END)
+    if not starts and not ends:
+        return text
+    if starts != 1 or ends != 1 or text.index(MARKER_START) > text.index(MARKER_END):
+        raise ValueError("invalid Ystack managed block: expected one start marker followed by one end marker")
+    start = text.index(MARKER_START)
+    end = text.index(MARKER_END) + len(MARKER_END)
+    current = text[start:end]
+    expected = managed_block(root=root, claude=claude)
+    if current != expected:
+        raise ValueError("Ystack managed block was edited or belongs to another checkout; remove it manually")
+    before = text[:start].rstrip()
+    after = text[end:].lstrip("\r\n")
+    if before and after:
+        return before + "\n\n" + after
+    if before:
+        return before + "\n"
+    return after
 
 
 # Cursor keeps user rules in its settings, so it has no instruction file here.
@@ -184,6 +209,20 @@ def checkout_link(path, *, root=None):
     return target if target.parent.resolve() == ((ROOT if root is None else root) / "skills").resolve() else None
 
 
+def available_profiles(root=None):
+    base = ROOT if root is None else root
+    names = ["full"]
+    try:
+        profiles = json.loads((base / "profiles.json").read_text())
+    except (OSError, ValueError):
+        return ("full", "lean")
+    if isinstance(profiles, dict):
+        for key in sorted(profiles):
+            if isinstance(key, str) and key not in names:
+                names.append(key)
+    return tuple(names)
+
+
 def profile_skill_names(root, profile, available):
     if profile == "full":
         return set(available)
@@ -249,27 +288,42 @@ def install(apply, *, profile="full", disable_overlapping_plugins=False, harness
                 if target is not None and not (target / "SKILL.md").is_file():
                     changes.append((path, "unlink", None))
     try:
+        text_targets = {}
         for harness in sorted(harnesses):
             _, relative = HARNESSES[harness]
             if relative is None:
                 continue
             path = USER_HOME / relative
             try:
+                if path.is_symlink() and not path.exists():
+                    raise ValueError("dangling symlink; fix or remove it before running install")
                 original = path.read_text() if path.exists() else ""
                 updated = instruction_pointer(original, claude=harness == "claude")
+                target = path.resolve(strict=True) if path.is_symlink() else path
+                key = target.resolve()
+                if key in text_targets:
+                    if text_targets[key] != updated:
+                        raise ValueError("Configuration paths share an installation target with conflicting content")
+                    continue
+                text_targets[key] = updated
                 if original != updated:
-                    target = path.resolve(strict=True) if path.is_symlink() else path
                     changes.append((target, "text", updated))
             except (OSError, ValueError) as error:
                 raise ValueError(f"{path}: {error}") from error
         plugin_changes = overlapping_plugin_changes(harnesses) if disable_overlapping_plugins else []
-        plugin_changes = [
-            (path.resolve(strict=True) if path.is_symlink() else path, kind, value)
-            for path, kind, value in plugin_changes
-        ]
-        text_paths = [path.resolve() for path, kind, _ in changes + plugin_changes if kind == "text"]
-        if len(set(text_paths)) != len(text_paths):
-            raise ValueError("Configuration paths share an installation target")
+        resolved_plugin_changes = []
+        for path, kind, value in plugin_changes:
+            if path.is_symlink() and not path.exists():
+                raise ValueError(f"{path}: dangling symlink; fix or remove it before running install")
+            target = path.resolve(strict=True) if path.is_symlink() else path
+            key = target.resolve()
+            if key in text_targets:
+                if text_targets[key] != value:
+                    raise ValueError("Configuration paths share an installation target with conflicting content")
+                continue
+            text_targets[key] = value
+            resolved_plugin_changes.append((target, kind, value))
+        plugin_changes = resolved_plugin_changes
     except (OSError, RuntimeError, ValueError) as error:
         raise SystemExit(str(error)) from error
     print("Profile", profile, "skills", len(names), "native roots", len(roots), "changes", len(changes) + len(plugin_changes))
@@ -324,6 +378,90 @@ def install(apply, *, profile="full", disable_overlapping_plugins=False, harness
         restore_changes(record)
         raise
     print("Installed. Rollback record", record_path)
+
+
+def uninstall(apply, *, harnesses=None):
+    harnesses = selected_harnesses(harnesses)
+    if not harnesses:
+        raise SystemExit("No harness configuration directories found. Select a harness with --harness.")
+    changes = []
+    roots = native_skill_roots(harnesses)
+    scan_roots = list(roots)
+    legacy_root = USER_HOME / ".codex/skills"
+    if "codex" in harnesses and all(legacy_root.resolve() != root.resolve() for root in roots):
+        scan_roots.append(legacy_root)
+    for skill_root in scan_roots:
+        if skill_root.is_dir():
+            for path in sorted(skill_root.iterdir()):
+                if checkout_link(path) is not None:
+                    changes.append((path, "unlink", None))
+    try:
+        text_targets = {}
+        for harness in sorted(harnesses):
+            _, relative = HARNESSES[harness]
+            if relative is None:
+                continue
+            path = USER_HOME / relative
+            if path.is_symlink() and not path.exists():
+                raise ValueError(f"{path}: dangling symlink; fix or remove it before running uninstall")
+            if not path.exists():
+                continue
+            try:
+                original = path.read_text()
+                updated = strip_instruction_pointer(original, claude=harness == "claude")
+            except (OSError, ValueError) as error:
+                raise ValueError(f"{path}: {error}") from error
+            if updated != original:
+                target = path.resolve(strict=True) if path.is_symlink() else path
+                key = target.resolve()
+                kind = "unlink" if updated == "" and not path.is_symlink() else "text"
+                payload = None if kind == "unlink" else updated
+                if key in text_targets:
+                    if text_targets[key] != (kind, payload):
+                        raise ValueError("Configuration paths share an uninstall target with conflicting content")
+                    continue
+                text_targets[key] = (kind, payload)
+                changes.append((target, kind, payload))
+    except (OSError, RuntimeError, ValueError) as error:
+        raise SystemExit(str(error)) from error
+    print("Uninstall native roots", len(roots), "changes", len(changes))
+    if not apply:
+        for path, kind, _ in changes:
+            print("remove managed pointer" if kind == "text" else kind, path)
+        return
+    if not changes:
+        print("No Ystack links or managed pointers found for this checkout")
+        return
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+    backup_root = ROOT / "backups" / stamp
+    backup_root.mkdir(parents=True, mode=0o700)
+    record = {"createdAt": stamp, "root": str(ROOT), "changes": []}
+    record_path = backup_root / "installation.json"
+    try:
+        for index, (path, kind, value) in enumerate(changes):
+            existed = os.path.lexists(path)
+            entry = {"path": str(path), "kind": kind, "existed": existed}
+            if existed:
+                backup = backup_root / str(index)
+                if path.is_symlink():
+                    backup.symlink_to(os.readlink(path))
+                elif path.is_dir():
+                    shutil.copytree(path, backup, symlinks=True)
+                else:
+                    shutil.copy2(path, backup)
+                entry["backup"] = str(backup)
+            record["changes"].append(entry)
+            write_text_atomically(record_path, json.dumps(record, indent=2) + "\n")
+            if kind == "unlink":
+                path.unlink()
+            else:
+                write_text_atomically(path, value)
+                entry["installedHash"] = hashlib.sha256(path.read_bytes()).hexdigest()
+            write_text_atomically(record_path, json.dumps(record, indent=2) + "\n")
+    except BaseException:
+        restore_changes(record)
+        raise
+    print("Uninstalled. Rollback record", record_path)
 
 
 def write_text_atomically(path, value):
@@ -400,6 +538,7 @@ def restore_changes(record):
             if backup is None:
                 staged_restores.append((path, None))
                 continue
+            path.parent.mkdir(parents=True, exist_ok=True)
             directory = staging.enter_context(tempfile.TemporaryDirectory(dir=path.parent, prefix=".ystack-"))
             staged = Path(directory) / "restore"
             if backup.is_symlink():
@@ -422,8 +561,9 @@ def restore_changes(record):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--apply", action="store_true")
+    parser.add_argument("--uninstall", action="store_true", help="remove this checkout's skill links and managed policy block (preview unless --apply is set)")
     parser.add_argument("--rollback", type=Path)
-    parser.add_argument("--profile", choices=("full", "lean"), default="full", help="choose which skills to link")
+    parser.add_argument("--profile", choices=available_profiles(), default="full", help="choose which skills to link")
     parser.add_argument("--harness", action="append", choices=HARNESSES, help="select a harness instead of detecting it; repeat as needed")
     parser.add_argument("--replace-existing-skills", action="store_true", help="back up and replace personal skills with matching names")
     parser.add_argument(
@@ -432,8 +572,12 @@ if __name__ == "__main__":
         help="disable the Superpowers and Matt Pocock plugins in Codex and Claude Code",
     )
     arguments = parser.parse_args()
+    if arguments.rollback and arguments.uninstall:
+        parser.error("--rollback and --uninstall cannot be combined")
     if arguments.rollback:
         rollback(arguments.rollback)
+    elif arguments.uninstall:
+        uninstall(arguments.apply, harnesses=arguments.harness)
     else:
         install(
             arguments.apply,

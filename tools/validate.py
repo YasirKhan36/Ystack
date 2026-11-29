@@ -2,24 +2,27 @@
 
 import argparse
 import json
+import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import sys
 from urllib.parse import unquote
 
 from install import (
-    HARNESSES, checkout_link, instruction_pointer, native_skill_roots,
+    HARNESSES, available_profiles, checkout_link, instruction_pointer, native_skill_roots,
     plugin_configurations, profile_skill_names, read_plugin_config, selected_harnesses,
 )
 
+ROOT = Path(__file__).resolve().parents[1]
+
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--installed", action="store_true")
-parser.add_argument("--profile", choices=("full", "lean"), default="full")
+parser.add_argument("--profile", choices=available_profiles(ROOT), default="full")
 parser.add_argument("--harness", action="append", choices=HARNESSES, help="select a harness instead of detecting it; repeat as needed")
 arguments = parser.parse_args()
 
-ROOT = Path(__file__).resolve().parents[1]
 errors = []
 warnings = []
 skills = {path.parent.name: path for path in sorted((ROOT / "skills").glob("*/SKILL.md"))}
@@ -28,6 +31,38 @@ skills = {path.parent.name: path for path in sorted((ROOT / "skills").glob("*/SK
 def check(condition, message):
     if not condition:
         errors.append(message)
+
+
+def heading_slug(text):
+    text = re.sub(r"`([^`]*)`", r"\1", text)
+    text = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", text)
+    text = text.strip().lower()
+    text = re.sub(r"[^\w\s-]", "", text)
+    text = re.sub(r"\s+", "-", text)
+    return text
+
+
+_anchor_cache = {}
+
+
+def anchors_for(path):
+    resolved = path.resolve()
+    if resolved not in _anchor_cache:
+        counts = {}
+        anchors = set()
+        body = re.sub(r"```.*?```", "", resolved.read_text(), flags=re.DOTALL)
+        for match in re.finditer(r"(?m)^#{1,6}\s+(.+)$", body):
+            slug = heading_slug(match.group(1))
+            if not slug:
+                continue
+            if slug in counts:
+                counts[slug] += 1
+                anchors.add(f"{slug}-{counts[slug]}")
+            else:
+                counts[slug] = 0
+                anchors.add(slug)
+        _anchor_cache[resolved] = anchors
+    return _anchor_cache[resolved]
 
 
 for name, path in skills.items():
@@ -41,8 +76,14 @@ for name, path in skills.items():
     header = parts[1]
     match = re.search(r"(?m)^name:\s*['\"]?([a-z0-9-]+)['\"]?\s*$", header)
     check(match is not None and match.group(1) == name, "Frontmatter name mismatch " + name)
-    check(bool(re.search(r"(?m)^description:\s*\S", header)), "Missing description " + name)
+    desc_match = re.search(r"(?m)^description:\s*(\S.*)$", header)
+    check(desc_match is not None, "Missing description " + name)
+    if desc_match is not None:
+        desc_text = desc_match.group(1).strip().strip('"').strip("'")
+        if len(desc_text) > 250:
+            warnings.append(f"{name} description is {len(desc_text)} characters (recommended <= 250)")
     check("disable-model-invocation: true" not in header, "Implicit invocation disabled " + name)
+    check("\n**Reply:** " in text, name + " must end with a **Reply:** line")
     metadata = path.parent / "agents/openai.yaml"
     if metadata.exists():
         check("allow_implicit_invocation: false" not in metadata.read_text(), "Implicit Codex selection disabled " + name)
@@ -104,12 +145,31 @@ for document in documents:
     body = re.sub(r"```.*?```", "", document.read_text(), flags=re.DOTALL)
     body = re.sub(r"`[^`\n]*`", "", body)
     for target in re.findall(r"(?<!!)\[[^\]\n]*\]\(([^)\s]+)\)", body):
-        if target.startswith(("http:", "https:", "mailto:", "#", "skill:")):
+        if target.startswith(("http:", "https:", "mailto:", "skill:")):
             continue
-        target = unquote(target.split("#")[0]).strip("<>")
-        if not target or any(character in target for character in "{}*<>"):
+        file_part, has_hash, fragment = target.partition("#")
+        file_part = unquote(file_part).strip("<>")
+        fragment = unquote(fragment).strip("<>")
+        if any(character in file_part for character in "{}*<>"):
             continue
-        check((document.parent / target).exists(), str(document.relative_to(ROOT)) + " links to missing " + target)
+        if not file_part and not has_hash:
+            continue
+        dest = document if not file_part else (document.parent / file_part)
+        if not dest.exists():
+            errors.append(str(document.relative_to(ROOT)) + " links to missing " + target)
+        elif has_hash and fragment and dest.is_file() and dest.suffix == ".md":
+            check(
+                fragment in anchors_for(dest),
+                f"{document.relative_to(ROOT)} links to missing anchor #{fragment} in {file_part or document.name}",
+            )
+
+node_binary = shutil.which("node")
+js_files = [
+    path for path in sorted((ROOT / "skills").rglob("*"))
+    if path.is_file() and path.suffix in (".js", ".cjs")
+]
+if js_files and not node_binary and os.environ.get("CI"):
+    errors.append("Node.js is required in CI to syntax-check JS/CJS skill scripts")
 
 for path in (ROOT / "skills").rglob("*"):
     if path.is_file() and not path.suffix and path.read_bytes()[:2] == b"#!":
@@ -132,12 +192,23 @@ for path in (ROOT / "skills").rglob("*"):
             compile(path.read_text(), str(path), "exec")
         except SyntaxError as error:
             errors.append(str(error))
+    if path.is_file() and path.suffix in (".js", ".cjs") and node_binary:
+        result = subprocess.run([node_binary, "--check", str(path)], capture_output=True, text=True)
+        check(result.returncode == 0, "JavaScript syntax error " + str(path.relative_to(ROOT)) + " " + result.stderr.strip())
 
 try:
     lean = profile_skill_names(ROOT, "lean", skills)
 except (OSError, ValueError) as error:
     errors.append(str(error))
     lean = None
+
+if lean is not None and "| Lean |" in readme_text:
+    readme_lean = {
+        match.group(1)
+        for match in re.finditer(r"(?m)^\|\s*\[`([a-z0-9-]+)`\]\([^)]+\)\s*\|[^|]+\|\s*([^|]*)\|", readme_text)
+        if "✓" in match.group(2)
+    }
+    check(readme_lean == lean, f"README Lean checkmarks ({sorted(readme_lean)}) must match profiles.json lean ({sorted(lean)})")
 
 collisions = []
 if arguments.installed:
@@ -161,7 +232,7 @@ if arguments.installed:
             read_plugin_config(path, parse)
         except ValueError as error:
             errors.append(str(error))
-    selected = lean if arguments.profile == "lean" else skills
+    selected = profile_skill_names(ROOT, arguments.profile, skills) if arguments.profile != "full" else skills
     if selected is not None:
         for folder in native_skill_roots(harnesses, home=home):
             for name, path in skills.items():

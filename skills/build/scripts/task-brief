@@ -55,7 +55,7 @@ if ! awk -v n="$n" '
       depth = length(heading)
       if (depth <= 6) {
         if (level && depth <= level) exit
-        if (!level && line ~ ("^#+[ \t]+Task[ \t]+" n "([^[:alnum:]_]|$)")) level = depth
+        if (!level && line ~ ("^#+[ \t]+Task[ \t]+" n "([^[:alnum:]_.]|$)")) level = depth
       }
     }
     if (level) print

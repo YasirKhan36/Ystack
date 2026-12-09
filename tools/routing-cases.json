@@ -580,5 +580,42 @@
   "expect": [
    "takeover"
   ]
+ },
+ {
+  "prompt": "build the billing settings page from this mock",
+  "expect": [
+   "pixel-peep"
+  ]
+ },
+ {
+  "prompt": "add an animated filter drawer to the dashboard",
+  "expect": [
+   "pixel-peep"
+  ]
+ },
+ {
+  "prompt": "rework the signup form so it handles errors and long emails properly",
+  "expect": [
+   "pixel-peep"
+  ]
+ },
+ {
+  "prompt": "review the UI changes on this branch before I push",
+  "expect": [
+   "red-pen"
+  ]
+ },
+ {
+  "prompt": "change the primary button color to the new brand blue",
+  "expect": [
+   "none"
+  ]
+ },
+ {
+  "prompt": "implement the onboarding screens described in docs/onboarding-spec.md",
+  "expect": [
+   "build",
+   "pixel-peep"
+  ]
  }
 ]

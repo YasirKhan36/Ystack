@@ -15,7 +15,7 @@ Use `council` when the user asks for reviewers other than you, or for a review l
 
 1. Pin the scope to an exact range or state and record it. `git diff BASE...HEAD` omits working-tree edits; when the request covers uncommitted work, add staged, unstaged, and untracked changes.
 2. Find the requirements: the request, the linked spec or ticket, commit messages, or the existing contract. Read the repo's coding standards and the domain docs or ADRs for the area. A missing tracker does not block review.
-3. Review two axes in separate passes and keep them separate in the report. **Spec:** missing, wrong, or extra behavior against the requirements. **Standards:** the repo's documented rules and real maintainability defects; [standards heuristics](references/standards.md) help when the repo is silent. A smell is a hypothesis until you show its consequence.
+3. Review two axes in separate passes and keep them separate in the report. **Spec:** missing, wrong, or extra behavior against the requirements. **Standards:** the repo's documented rules and real maintainability defects; [standards heuristics](references/standards.md) help when the repo is silent, and so do the [UI defaults](references/ui-defaults.md) when the diff touches web UI. A smell is a hypothesis until you show its consequence.
 4. Trace each candidate through real callers and inputs before reporting it. Where the change touches them, check retries, partial failure, concurrency, compatibility, and migrations.
 5. For a large or risky change, suggest `council`. Run it with the pinned range and requirements when the user or the project already asks for independent review.
 

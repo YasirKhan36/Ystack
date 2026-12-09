@@ -2,6 +2,11 @@ Ystack
 Copyright (c) 2026 YasirKhan36
 
 Portions of this repository are adapted from Superpowers (Copyright (c) 2025
-Jesse Vincent), Matt Pocock's skills (Copyright (c) 2026 Matt Pocock), and
-TStack (Copyright (c) 2026 Theo Browne), each under the MIT License. Their
-license texts are in the licenses/ directory.
+Jesse Vincent), Matt Pocock's skills (Copyright (c) 2026 Matt Pocock),
+TStack (Copyright (c) 2026 Theo Browne), the Web Interface Guidelines
+(Copyright (c) 2025 Vercel Labs), Make Interfaces Feel Better (Copyright (c)
+2026 Jakub Krehel), Emil Kowalski's skills (Copyright (c) 2026 Emil
+Kowalski), and Taste Skill (Copyright (c) 2026 Leonxlnx), each under the MIT
+License, and from Impeccable by Paul Bakaus under the Apache License 2.0. The
+Impeccable-derived rules in shared/ui-defaults.md (the Visual design and
+AI-slop tells sections, and the tab-order rule) were changed from the original. License texts are in the licenses/ directory.

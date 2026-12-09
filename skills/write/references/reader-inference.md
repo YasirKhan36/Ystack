@@ -31,5 +31,3 @@ Specific facts, opening placement, and endings carry meaning. Adapt those techni
 ## Output
 
 For a rewrite or draft, apply the checks silently and return the finished text in the requested format. For an audit, show the phrase, the likely inference, and a minimal revision, ordered by consequence. Describe interpretations as contextual possibilities. Preserve uncertainty when the evidence does.
-
-The approach draws on [Grice's conversational implicature](https://web.stanford.edu/class/psych205/papers/Grice-1975.pdf), [Roberts's question under discussion](https://www.asc.ohio-state.edu/roberts.21/LSA/Roberts.InfoStr.2012.pdf), and selected techniques from [Human](human.md).

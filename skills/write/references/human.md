@@ -2,7 +2,7 @@
 
 Most humanizers scrub the surface: em dashes, "delve," rule-of-three lists. That helps a little, but it misses where AI writing actually gives itself away.
 
-In the StoryScope study (Russell, Rajendhran, Pham, Iyyer, Wieting; University of Maryland and Google DeepMind, arXiv 2604.03136), researchers compared tens of thousands of stories written by humans and five AI models on the same prompts. A classifier that looked only at how the stories were built (plot, time, characters, themes), and ignored word choice entirely, told human from AI writing almost perfectly. When the obvious stylistic AI tells were edited out, it barely got worse. The tell is the shape of the writing, not the punctuation.
+AI writing gives itself away in its shape (plot, time, characters, themes) far more than in its word choice. Editing out the obvious stylistic tells barely hides it.
 
 This guide fixes the shape first and the surface second.
 
@@ -15,7 +15,7 @@ If the user says "audit" or "what's wrong with this," list the structural proble
 
 ## The structural principles
 
-Each principle comes from a measured gap between human and AI writing in the study. Each one says how strong the pull is, so you know what to watch for. Don't quote the study back to the user. The study was on fiction, so each principle includes how it translates to scripts, posts, emails, and essays. When rewriting, don't add facts, numbers, names, or events the text doesn't contain. You can still show what it already says more concretely.
+Each principle says how strong the pull is, so you know what to watch for. The gaps were measured in fiction, so each principle includes how it translates to scripts, posts, emails, and essays. When rewriting, don't add facts, numbers, names, or events the text doesn't contain. You can still show what it already says more concretely.
 
 ### 1. Don't state the moral
 AI narrators spelled out the story's theme far more often than humans did, and used dialogue as philosophical debate about meaning far more often too.

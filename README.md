@@ -6,9 +6,9 @@ I spent months working through mine. I tried different frameworks and skill coll
 
 I'm not publishing it to solve every issue you run into. Everyone's work is a little different. This is my solution to the problems I ran into, and I hope some of it is useful to you.
 
-It's 16 skills built around one loop: decide what to build, build it, prove it works, get it reviewed by someone who didn't write it, ship it, and keep going across sessions. Each skill does one job in that loop as concrete steps, and ends with something you can check yourself. That last part matters more than it sounds. Studies of self-correction found that models struggle to catch mistakes by rereading their work and can improve when they get reliable feedback from a test or command ([Sources](docs/sources.md#kamoi-et-al-2024)).
+It's 17 skills built around one loop: decide what to build, build it, prove it works, get it reviewed by someone who didn't write it, ship it, and keep going across sessions. Each skill does one job in that loop as concrete steps, and ends with something you can check yourself. That last part matters more than it sounds. Studies of self-correction found that models struggle to catch mistakes by rereading their work and can improve when they get reliable feedback from a test or command ([Sources](docs/sources.md#kamoi-et-al-2024)).
 
-They come in two kinds. Nine are **calls**: tools you pick up, the way you'd reach for a debugger or a deploy script. You decide when, and naming one hands the agent a whole job. The other seven are **reflexes**: skills in the ordinary sense, the habits a good engineer has without being asked, like reproducing a bug before fixing it. The agent is meant to use them on its own whenever the work calls for them. "Meant to" is doing some work in that sentence. A skill is an instruction, not a guarantee, and a model deep into a long session will sometimes skip one. When it matters, name the skill.
+They come in two kinds. Nine are **calls**: tools you pick up, the way you'd reach for a debugger or a deploy script. You decide when, and naming one hands the agent a whole job. The other eight are **reflexes**: skills in the ordinary sense, the habits a good engineer has without being asked, like reproducing a bug before fixing it. The agent is meant to use them on its own whenever the work calls for them. "Meant to" is doing some work in that sentence. A skill is an instruction, not a guarantee, and a model deep into a long session will sometimes skip one. When it matters, name the skill.
 
 I run it in T3 Code with Claude Opus and GPT Sol reviewing each other, because those are the subscriptions I have. The models, the number of reviewers, and the harness are all settings, so yours can be different.
 
@@ -23,7 +23,7 @@ python3 tools/install.py --profile full           # preview the changes
 python3 tools/install.py --profile full --apply   # link the skills
 ```
 
-The full profile is all 16 skills. `--profile lean` installs 11 and leaves out `game-plan`, `build`, `clean-room`, `takeover`, and `handoff`. The installer finds your harnesses from their config folders, skips personal skills with the same names, and prints a record you can pass to `--rollback` to undo it. [Installer options](docs/install.md)
+The full profile is all 17 skills. `--profile lean` installs 11 and leaves out `game-plan`, `build`, `clean-room`, `pixel-peep`, `takeover`, and `handoff`. The installer finds your harnesses from their config folders, skips personal skills with the same names, and prints a record you can pass to `--rollback` to undo it. [Installer options](docs/install.md)
 
 ### Or let your agent set it up
 
@@ -58,7 +58,7 @@ Skills load at the start of a session, so open a new one when it's done.
 |---|---|---|
 | Decide | `hash-out`, `game-plan` | Decisions settled before code, and a plan where every task ends in a check. [How](docs/hash-out.md) |
 | Build | `build`, `clean-room` | Work done in an isolated checkout, alone or fanned out to helpers, with tests first when you want them. [How](docs/planning.md) |
-| Prove | `repro`, `receipts` | No "fixed" or "done" without a command you can rerun. [How](docs/repro.md) |
+| Prove | `repro`, `receipts`, `pixel-peep` | No "fixed" or "done" without a command you can rerun, and no UI called done until it's been seen working in the app. [How](docs/repro.md) |
 | Review | `red-pen`, `council` | Findings checked against the code, from reviewers who didn't write it. [How](docs/council.md) |
 | Ship | `full-stop`, `full-send`, `babysit`, `takeover` | A PR that's proven, reviewed, and green, merged only if you said so. [How](docs/full-stop.md) |
 | Carry on | `handoff`, `companion` | State written down where the next thread can read it. [How](docs/companion.md) |
@@ -102,6 +102,7 @@ The harness shows the agent each skill's one-line description, and the agent loa
 | [`clean-room`](skills/clean-room/SKILL.md) | Moves work into an isolated checkout, and cleans up only what it created | |
 | [`repro`](skills/repro/SKILL.md) | Reproduces the bug with a failing check first, then fixes it when you ask | ✓ |
 | [`receipts`](skills/receipts/SKILL.md) | Shows the evidence before any claim that something is fixed, passing, or ready | ✓ |
+| [`pixel-peep`](skills/pixel-peep/SKILL.md) | Builds web UI to defaults drawn from five design collections, then checks it in the running app: narrow widths, worst-case data, keyboard, interrupted motion, layout shift | |
 | [`red-pen`](skills/red-pen/SKILL.md) | Reviews code and ranks findings by severity, each with a concrete failure case | ✓ |
 | [`write`](skills/write/SKILL.md) | Drafts in your voice, checks what readers will infer, and writes instructions for agents | ✓ |
 
@@ -233,9 +234,11 @@ Ystack began from Superpowers, Matt Pocock's skills, and TStack, which overlap a
 - **[Matt Pocock](https://github.com/mattpocock)** for [his skills](https://github.com/mattpocock/skills). Ystack's design interviews, debugging feedback loop, and plan handoffs come from his.
 - **[Theo Browne](https://github.com/t3dotgg)** for [TStack](https://github.com/t3dotgg/tstack) and [T3 Code](https://github.com/pingdotgg/t3code). `council`, `full-send`, `full-stop`, `takeover`, and `babysit` began as TStack's.
 - **[Lauren Tan](https://github.com/poteto)** for [pstack](https://github.com/cursor/plugins/tree/main/pstack). Every skill here was rewritten in its format: one job per skill, concrete steps, and a line that defines when the work is done. Its README showed me how to write about a personal setup.
+- **[Vercel](https://github.com/vercel-labs/web-interface-guidelines)**, **[Jakub Krehel](https://github.com/jakubkrehel/make-interfaces-feel-better)**, and **[Emil Kowalski](https://github.com/emilkowalski/skills)** for the Web Interface Guidelines, Make Interfaces Feel Better, and Emil's design-engineering skills. `pixel-peep`'s defaults, worst-case data, and interruption checks come from them.
+- **[Paul Bakaus](https://github.com/pbakaus/impeccable)** for Impeccable and **[Leonxlnx](https://github.com/Leonxlnx/taste-skill)** for Taste Skill. `pixel-peep`'s visual-design rules and AI-slop tells come from them.
 - **The StoryScope authors** (Russell, Rajendhran, Pham, Iyyer, and Wieting) for showing how much narrative structure can reveal about the authorship of fiction. `write` draws on that finding.
 
-Ystack is MIT licensed, as are all three collections it draws on. Their licenses are in [`licenses/`](licenses/). [Curation](docs/curation.md) shows which upstream skill became which Ystack skill.
+Ystack is MIT licensed. The collections it draws on are MIT licensed too, except Impeccable, which is under the Apache License 2.0. Their licenses are in [`licenses/`](licenses/). [Curation](docs/curation.md) shows which upstream skill became which Ystack skill.
 
 ## Contributing
 
